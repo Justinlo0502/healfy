@@ -7,7 +7,7 @@
 // Beating it means ahead of schedule. The baseline is frozen here on purpose:
 // when the live plan in program.ts is revised after a session, the expectation
 // must not move with it, or the page could never show over- or
-// under-performance. Week 6 is a deload (baseline null): it is shown but not
+// under-performance. Weeks 6 and 7 have no baseline (null): it is shown but not
 // compared, and it does not move the end-of-block pace.
 
 import { PROGRAM_DAYS, PROGRAM_WEEKS, ROUTINE_PREFIX, type DayKey } from "@/lib/program";
@@ -22,7 +22,7 @@ type TrackedLift = {
   exerciseName: string;
   /** Reps per set the baseline load was prescribed for. */
   baselineReps: number;
-  /** Planned load per week as of Nov 15; null = not compared (deload). */
+  /** Planned load per week as of Nov 15; null = not compared. */
   baselineLb: (number | null)[];
 };
 
@@ -111,7 +111,7 @@ export function liftProgress(workouts: WorkoutRow[]): LiftProgress[] {
         delta: top && expected != null ? round2(top.oneRm - expected) : null,
       });
     }
-    // Pace comes from the latest compared week; the deload is shown but never moves it.
+    // Pace comes from the latest compared week; uncompared weeks are shown but never move it.
     const compared = rows.filter((r) => r.delta != null);
     const last = compared[compared.length - 1];
     const endExpected = [...rows].reverse().find((r) => r.expected1RM != null)?.expected1RM ?? null;

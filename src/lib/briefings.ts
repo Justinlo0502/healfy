@@ -17,6 +17,30 @@ export type Briefing = {
 };
 
 export const BRIEFINGS: Record<string, Briefing> = {
+  "W2-Sun": {
+    date: "2026-11-30",
+    verdict: "mixed",
+    summary:
+      "78 minutes, 3 over the cap. Every set was done, but the weighted pull-up was 2.5 lb under the programmed +65 and the estimate is behind the curve.",
+    highlights: [
+      "Weighted pull-up: +62.5 × 4 × 5 against 5 × 3+ at +65. All five sets hit 4 (e1RM 70.8 against an expected 77, 6 lb behind). Four reps at 62.5 is about a 65 for 3, so the load holds at +62.5 and the reps build (5 sets of 4+, +2.5 lb only once all 5 sets reach 5). The Hevy routine showed 62.5 × 4+ that day, not the program's +65 × 3+.",
+      "Upper back row 140 × 8, 8, 8 (e1RM 177) against 3 × 6–10: 8 on every set, so it stays at 140 and builds to 10.",
+      "Single-arm cable row 66 × 10, 10, 10 hit the top of the range, so it goes to 71. Lateral raise 20s × 12, 12, 12 and the seated incline curl 20s × 9 × 3 stay and add reps.",
+      "Hanging knee raise (12, 7, 8) and oblique scrunch were added and the pec fly and decline sit-up were not logged. The plan keeps its core work for now.",
+    ],
+  },
+  "W3-Mon": {
+    date: "2026-11-30",
+    verdict: "ahead",
+    summary:
+      "84 minutes, 9 over the cap. Bench was 5 lb over the plan with every rep there, and the DB press and accessories all hit their reps.",
+    highlights: [
+      "Bench volume: 170 × 8 × 4 against 4 × 8 at 165. That is 5 lb over the plan with every rep (e1RM 215.3). It matches Friday's 185 × 5 (e1RM 215.8), so 170 is your real 8-rep load and the 165 was a week behind. It stays 4 × 8 all block: 175 in week 4 and 180 in week 5 if every set hits 8.",
+      "Deadlift volume: not logged again (machine hip thrust 140 × 10 × 3 was done). That is the second Monday without it, so week 4 repeats 230.",
+      "DB shoulder press 50s × 8, 8, 8 hit the bottom of 8–10 on every set. It stays at 50s and builds to 10 before going to 55s.",
+      "Rear delt fly 50 × 9, 9, 9 and pushdown 50 × 9, 8, 8 stay at 50 and add reps.",
+    ],
+  },
   "W2-Wed": {
     date: "2026-11-27",
     verdict: "mixed",

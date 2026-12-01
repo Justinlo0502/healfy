@@ -86,7 +86,7 @@ type Proposal = {
 const T1_STEP: Record<string, number> = {
   "Squat (Barbell)": 5,
   "Deadlift (Barbell)": 10,
-  "Pull Up (Weighted)": 5,
+  "Pull Up (Weighted)": 2.5,
   "Bench Press (Barbell)": 5,
 };
 
@@ -136,7 +136,12 @@ function proposeNext(
 
   if (ex.tier === "T1" && isAmrap(ex, fromWeek)) {
     const step = T1_STEP[ex.hevyTitle] ?? 5;
-    if (clean) {
+    const pullTop = ex.hevyTitle === "Pull Up (Weighted)" ? 5 : null;
+    if (pullTop && !(allSets && result.sets.every((s) => s.reps >= pullTop))) {
+      next = lifted;
+      rule = "Weighted pull-up double progression";
+      reason = `${result.sets.map((s) => `${s.lb}×${s.reps}`).join(", ")}: hold the load and build reps. +2.5 lb only once every set reaches ${pullTop}.`;
+    } else if (clean) {
       const bonus = ex.hevyTitle === "Bench Press (Barbell)" && (result.amrapReps ?? 0) >= result.plannedReps + 3 ? 5 : 0;
       next = lifted + step + bonus;
       rule = bonus ? "T1 AMRAP + bench 6+ bonus" : "T1 AMRAP";

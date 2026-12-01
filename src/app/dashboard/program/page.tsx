@@ -25,7 +25,7 @@ import SessionReport, { DoneCell, LOGGED_DONE_CELL_CLASS, LOGGED_ROW_CLASS } fro
 import WeekTabs from "./WeekTabs";
 import { TIER_LABEL, TIER_STYLE } from "./tiers";
 
-// The current 6-week lifting program, rendered from src/lib/program.ts —
+// The current 7-week lifting program, rendered from src/lib/program.ts —
 // the same definition scripts/push-program.ts pushes to Hevy.
 
 const WEEK_STRIP: { day: string; text: string; paddle?: boolean; home?: boolean; rest?: boolean }[] = [
@@ -246,14 +246,14 @@ export default async function ProgramPage() {
       {/* Hero */}
       <div className="gradient-accent relative overflow-hidden rounded-3xl p-6 text-accent-foreground shadow-card sm:p-8">
         <p className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide opacity-80">
-          <CalendarDays className="h-4 w-4" strokeWidth={2.5} /> 6-week volume block · Nov 16 – Dec 27, 2026
+          <CalendarDays className="h-4 w-4" strokeWidth={2.5} /> 7-week block · Nov 16 – Jan 3, 2027
         </p>
         <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">{PROGRAM_NAME}</h1>
         <p className="mt-2 max-w-2xl text-sm opacity-90">
-          The volume block after the Comeback Block. Bench runs 3× a week, always first: 5 × 8 Monday, paused
+          The volume block after the Comeback Block. Bench runs 3× a week, always first: 4 × 8 Monday, paused
           bench Wednesday, 5 × 5+ Friday, in the day order from Zourdos et al. (2016). Deadlift twice (GZCLP&apos;s heavy and
-          light pair), squat once, and Friday pull-ups train for the AMRAP test. Weeks 1–5 add sets, then weight; week 6
-          is a deload.
+          light pair), squat once, and Friday pull-ups train for the AMRAP test. Weeks 1–6 build, and week 7
+          (Dec 28 – Jan 3) is the test week: 3RM bench and pull-up AMRAP. You take the deload week after.
         </p>
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs opacity-90">
           <span>{currentWeek
@@ -264,7 +264,7 @@ export default async function ProgramPage() {
           <span>4 gym days + 1 home day</span>
           <span>Bench 3× a week</span>
           <span>65–75 min per session</span>
-          <span>Week 6 deload</span>
+          <span>Week 7 test week</span>
         </div>
       </div>
 
@@ -308,24 +308,28 @@ export default async function ProgramPage() {
         <Panel title="How weights move">
           <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
             <li>
-              <b>Volume first.</b> This block grows by adding sets before weight. Monday bench goes 4 × 8 → 5 × 8 at
-              one load, then the same again 5 lb higher. Weeks 1–5 build and week 6 is a deload.
+              <b>One rule per lift.</b> Monday bench is 4 × 8 all block. When every set hits 8, add 5 lb next week,
+              otherwise repeat. Weeks 1–6 build and week 7 is the test week.
             </li>
             <li>
-              <b>Bench, 3 days.</b> Monday 4–5 × 8 at 150 → 170. Wednesday paused bench 4 × 5 at 165 → 175. Friday
+              <b>Bench, 3 days.</b> Monday 4 × 8 at 150 → 180. Wednesday paused bench 4 × 5 at 165 → 175. Friday
               5 × 5+ at 175 → 195, with the last set AMRAP. An AMRAP of 8+ adds an extra 5 lb.
             </li>
             <li>
-              <b>Heavy days (GZCLP T1):</b> Friday deadlift 5 × 3+ and Sunday weighted pull-up 5 × 3+. Every set at
-              target: +10 lb on deadlift (+5 from week 3), +5 lb on pull-ups. A missed set repeats the weight.
+              <b>Heavy deadlift (GZCLP T1):</b> Friday 5 × 3+. Every set at target: +10 lb on the deadlift. A missed
+              set repeats the weight.
+            </li>
+            <li>
+              <b>Weighted pull-up (Sunday):</b> double progression in a 4–5 rep range, one step a week. 5 × 4 at +62.5, 5 × 5 at +62.5,
+              then +2.5 lb and 5 × 4 at +65, then 5 × 5 at +65. The load only moves every second week.
             </li>
             <li>
               <b>Fixed-rep days:</b> Monday deadlift 3 × 8, Wednesday squat 5 × 5, Monday bench, paused bench. Every set
               at target → +5 lb next week, otherwise repeat.
             </li>
             <li>
-              <b>Friday pull-ups:</b> one max set, then sets of 6–7 with 60 s rest until the weekly rep total: 40 / 45 /
-              50 / 55 / 60. Week 6 Friday is a single max set (the AMRAP test).
+              <b>Friday pull-ups:</b> one max set, then sets of 6–7 with 90 s rest until the weekly rep total: 40 / 45 /
+              50 / 55 / 60 / 65. Week 7 Friday is a single max set (the AMRAP test) plus the bench 3RM.
             </li>
             <li>
               <b>Accessories:</b> stay inside the rep range. When every set reaches the top of the range, move up by

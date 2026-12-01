@@ -6,6 +6,36 @@ export type ProgramLogEntry = { date: string; title: string; changes: string[] }
 
 export const PROGRAM_LOG: ProgramLogEntry[] = [
   {
+    date: "2026-11-30",
+    title: "Dec 5 test day",
+    changes: [
+      "Saturday Dec 5 is the test: bodyweight pull-up AMRAP first, then the bench 3RM. It replaces Friday's heavy bench and pull-up volume, and Friday Dec 4 is a rest day.",
+      "Friday and Sunday are done as one day on Dec 5, after the test: the Sunday session (weighted pull-up, rows, shoulders, core) follows the test. The heavy deadlift, back extension and hammer curl are dropped that day.",
+      "Bench 3RM attempts: warm up 135 × 5, 165 × 3, 180 × 1, then 195, 200 and 205 (the target), with 210 only if 205 moved fast. Your 185 × 5 estimates a triple near 195, and you called 170 × 8 × 4 about RPE 8, which points near 205.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "Deload removed, block extended to week 7",
+    changes: [
+      "The week 6 deload is gone. Week 6 (Dec 21–27) is a normal build week: Monday bench 4 × 8 at 185, paused bench 4 × 5 at 185, Friday bench 5 × 5+ at 200, pull-up total 65, weighted pull-up 5 × 5 at +65.",
+      "The block is now 7 weeks, Nov 16 – Jan 3, 2027. Week 7 (Dec 28 – Jan 3) is the test week: Friday is the pull-up AMRAP and the bench 3RM, with a work-up to a heavy triple. Monday, Wednesday and Sunday are light.",
+      "You deload the week after the block, a week off. The Dec 5 test is dropped in favour of the test week.",
+      "Squat and deadlift stay in the program at their old ladders, but you are not doing them because of the groin injury, so those loads are placeholders.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "After Week 2 Sun and Week 3 Mon",
+    changes: [
+      "Monday bench is a fixed 4 × 8 for the rest of the block, with one rule: every set at 8 → +5 lb next week, otherwise repeat. 170 × 8 × 4 on Nov 30 was clean, so week 4 is 175 and week 5 is 180. The 'add a set, then add weight' pattern is gone.",
+      "Sunday weighted pull-up moves to double progression, since the weekly jumps broke your form: +62.5 × 4 × 5 on Nov 29, so it runs a 4–5 rep range, one step a week: week 3 5 × 4 at 62.5, week 4 5 × 5 at 62.5, week 5 5 × 4 at 65, week 6 5 × 5 at 65. The load moves 2.5 lb every second week and only after every set hit the top.",
+      "DB press stays at 50s (50s × 8, 8, 8 on Nov 30) until all sets hit 10. Rear delt fly and pushdown stay at 50 (50 × 9, 9, 9 and 9, 8, 8).",
+      "Upper back row stays at 140 (140 × 8 × 3 on Nov 29). Single-arm cable row to 71 (66 × 10 × 3). Lateral raise stays at 20s (12 × 3).",
+      "Monday deadlift was not logged for the second week (hip thrust instead), so 230 repeats in week 4. Sessions ran 78 and 84 minutes.",
+    ],
+  },
+  {
     date: "2026-11-27",
     title: "After Week 2 Wed and Fri",
     changes: [

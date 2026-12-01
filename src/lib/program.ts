@@ -1,4 +1,4 @@
-// "Regressive Underload": a fixed 6-week volume block (Nov 16 – Dec 27, 2026),
+// "Regressive Underload": a fixed 7-week block (Nov 16 – Jan 3, 2027), six build weeks and a test week,
 // run straight after the Comeback Block (Oct 5 – Nov 15) and its bench test.
 //
 // This file is the single source of truth for the program: the
@@ -15,18 +15,22 @@
 //  - Weighted pull-up 5×3+ on Sunday; Friday bodyweight pull-ups train for an
 //    AMRAP test: one max set, then sub-max sets to a weekly rep total
 //    (Armstrong program / 7 Weeks to 50 Pull-Ups).
-//  - It is a volume block: weeks 1–5 add sets first, then load (as in 5/3/1
-//    Boring But Big and Candito's opening weeks). Week 6 is a deload.
+//  - Weeks 1–6 build with one rule per lift. Week 7 (Dec 28 – Jan 3) is the test
+//    week: a 3RM bench and a bodyweight pull-up AMRAP on Friday, everything else light.
+//    The deload comes after the block, and the athlete takes that week off.
 // Starting loads come from the athlete's Hevy logs between Nov 2 and Nov 15, 2026.
 
 export const PROGRAM_NAME = "Regressive Underload";
 export const PROGRAM_START = "2026-11-16"; // Monday of week 1
-export const PROGRAM_WEEKS = 6;
+export const PROGRAM_WEEKS = 7;
 export const HEVY_FOLDER_TITLE = "Regressive Underload";
 /** Every Hevy routine of this block starts with this; it links logged workouts back to sessions. */
 export const ROUTINE_PREFIX = "RU";
-/** Week 6 is a deload: fewer sets, lighter, and the bodyweight pull-up max test on Friday. */
-export const DELOAD_WEEK = 6;
+/** Week 7 is the test week: fewer sets and lighter loads, with the 3RM bench and the bodyweight pull-up AMRAP on Friday. */
+export const TEST_WEEK = 7;
+/** Week 3 also has a test: the pull-up AMRAP and the 3RM bench on Sat Dec 5, with Friday and Sunday done as one day. */
+export const DEC5_WEEK = 3;
+const isTest = (w: number) => w === TEST_WEEK || w === DEC5_WEEK;
 
 export type Tier = "T1" | "T2" | "T3" | "ELBOW" | "CORE" | "MOBILITY";
 export type DayKey = "Mon" | "Wed" | "Thu" | "Fri" | "Sun";
@@ -67,6 +71,8 @@ export type ProgramDay = {
   key: DayKey;
   /** Day offset from the Monday of the week. */
   offset: number;
+  /** Per-week override of `offset` (a session moved to another day that week). */
+  offsetByWeek?: Record<number, number>;
   title: string;
   paddle: boolean;
   minutes: number;
@@ -109,49 +115,53 @@ const pullUpRamp = (): RampSet[] => [{ weightLb: 0, reps: 5 }];
 const fixed = (p: Prescription) => () => p;
 
 
-/** Week 6 deload: accessories drop to 2 sets at the same load. */
-const acc = (week: number, sets = 3) => (week === DELOAD_WEEK ? 2 : sets);
+/** Test week: accessories drop to 2 sets at the same load. */
+const acc = (week: number, sets = 3) => (week === TEST_WEEK ? 2 : sets);
 
 // ---------------------------------------------------------------------------
-// Ladders: [sets, reps, lb] per week, weeks 1–6. Week 6 is the deload.
+// Ladders: [sets, reps, lb] per week, weeks 1–7. Week 7 is the test week.
 // The planned climb assumes every set is hit; the update workflow follows the
 // lifter (a miss repeats the load, a beaten plan rebases from what was lifted).
 // ---------------------------------------------------------------------------
 
 type Step = [number, number, number];
 
-/** Monday bench volume: add a set, then add 5 lb. Logged 155 × 8 × 4 (Nov 16) and 160 × 8 × 5 (Nov 23), 5 lb over the plan both times, so weeks 3–5 climb from 160. */
-const BENCH_VOLUME: Step[] = [[4, 8, 150], [5, 8, 155], [4, 8, 165], [5, 8, 165], [5, 8, 170], [3, 5, 135]];
+/** Monday bench volume: 4 × 8 with one rule, +5 lb after a week where every set hit 8, otherwise repeat. Logged 155 × 8 × 4 (Nov 16), 160 × 8 × 5 (Nov 23) and 170 × 8 × 4 (Nov 30, every rep, e1RM 215). Weeks 4–5 are projections of that rule and are reset from the last log. */
+const BENCH_VOLUME: Step[] = [[4, 8, 150], [5, 8, 155], [4, 8, 165], [4, 8, 175], [4, 8, 180], [4, 8, 185], [3, 5, 135]];
 /** Wednesday paused bench 4 × 5. Logged 165 × 5, 5, 5, 4 (Nov 18) and 170 × 5 × 4 (Nov 25, all sets), so it climbs 5 lb from 170. */
-const PAUSED_BENCH: Step[] = [[4, 5, 165], [4, 5, 170], [4, 5, 175], [4, 5, 175], [4, 5, 180], [3, 5, 145]];
+const PAUSED_BENCH: Step[] = [[4, 5, 165], [4, 5, 170], [4, 5, 175], [4, 5, 175], [4, 5, 180], [4, 5, 185], [3, 5, 145]];
 /** Friday bench heavy 5 × 5+ (last set AMRAP). Logged 185 × 4 × 5 on Nov 20, 10 lb over the plan but a rep short on every set, so 185 repeats. */
-const BENCH_HEAVY: Step[] = [[5, 5, 175], [5, 5, 185], [5, 5, 190], [5, 5, 190], [5, 5, 195], [3, 3, 155]];
+const BENCH_HEAVY: Step[] = [[5, 5, 175], [5, 5, 185], [5, 5, 190], [5, 5, 190], [5, 5, 195], [5, 5, 200], [3, 3, 155]];
 /** Wednesday squat 5 × 5, the only squat day. Logged 225 × 5, 5 on Nov 25 (25 lb over the plan, 2 of 5 sets), so 225 repeats as a full 5 × 5 before it climbs. */
-const SQUAT: Step[] = [[5, 5, 200], [5, 5, 200], [5, 5, 225], [5, 5, 230], [5, 5, 235], [3, 5, 185]];
-/** Monday deadlift 3 × 8 (GZCLP T2). Logged 225 × 8, 8, 8 on Nov 16; not logged on Nov 23, so week 3 repeats 230. */
-const DEADLIFT_VOLUME: Step[] = [[3, 8, 225], [3, 8, 230], [3, 8, 230], [3, 8, 235], [3, 8, 235], [2, 5, 205]];
+const SQUAT: Step[] = [[5, 5, 200], [5, 5, 200], [5, 5, 225], [5, 5, 230], [5, 5, 235], [5, 5, 240], [3, 5, 185]];
+/** Monday deadlift 3 × 8 (GZCLP T2). Logged 225 × 8, 8, 8 on Nov 16; not logged on Nov 23 or Nov 30, so 230 repeats in week 4. */
+const DEADLIFT_VOLUME: Step[] = [[3, 8, 225], [3, 8, 230], [3, 8, 230], [3, 8, 230], [3, 8, 235], [3, 8, 240], [2, 5, 205]];
 /** Friday deadlift 5 × 3+ (GZCLP T1). Skipped Nov 20; 255 × 5, 5 on Nov 27 was only 2 of 5 sets, so 255 repeats in week 3. Before that: 275 × 3, 2, 2 (Nov 6), which missed reps. */
-const DEADLIFT_HEAVY: Step[] = [[5, 3, 255], [5, 3, 255], [5, 3, 255], [5, 3, 265], [5, 3, 270], [3, 3, 225]];
-/** Sunday weighted pull-up 5 × 3+, added lb. Logged +65 × 3, 3, 2 then +62.5 × 3, 3 on Nov 22 (a miss), so +65 repeats. */
-const PULLUP_HEAVY: Step[] = [[5, 3, 65], [5, 3, 65], [5, 3, 70], [5, 3, 75], [5, 3, 75], [3, 3, 45]];
+const DEADLIFT_HEAVY: Step[] = [[5, 3, 255], [5, 3, 255], [5, 3, 255], [5, 3, 265], [5, 3, 270], [5, 3, 275], [3, 3, 225]];
+/** Sunday weighted pull-up, added lb. Logged +65 × 3, 3, 2 then +62.5 × 3, 3 (Nov 22) and +62.5 × 4 × 5 (Nov 29). Double progression in a 4–5 rep range: one step a week, reps then load. 5 × 4 at 62.5, then 5 × 5 at 62.5, then +2.5 lb and back to 5 × 4 at 65, then 5 × 5 at 65. The load only moves 2.5 lb every second week, and only if every set hit the top. */
+const PULLUP_HEAVY: Step[] = [[5, 3, 65], [5, 3, 65], [5, 4, 62.5], [5, 5, 62.5], [5, 4, 65], [5, 5, 65], [3, 3, 45]];
 
-/** Friday bodyweight pull-ups, weeks 1–5: one max set, then sets of `size` until the rep total is reached. */
+/** Friday bodyweight pull-ups, weeks 1–6: one max set, then sets of `size` until the rep total is reached. */
 const PULLUP_VOLUME: { total: number; size: number; sets: number }[] = [
   { total: 40, size: 6, sets: 6 },
   { total: 45, size: 6, sets: 7 },
   { total: 50, size: 7, sets: 7 },
   { total: 55, size: 7, sets: 8 },
   { total: 60, size: 7, sets: 8 },
+  { total: 65, size: 7, sets: 9 },
 ];
 
-const BENCH_HEAVY_RAMP_W6: RampSet[] = [
+/** Test bench work-up toward a 3RM: bar, then 135 × 5, 165 × 3, 180 × 1. */
+const BENCH_TEST_RAMP: RampSet[] = [
   { weightLb: BAR, reps: 10 },
-  { weightLb: 115, reps: 3 },
+  { weightLb: 135, reps: 5 },
+  { weightLb: 165, reps: 3 },
+  { weightLb: 180, reps: 1 },
 ];
 
 function ladderRx(ladder: Step[], week: number, amrap = false, load: (v: number) => string = lb): Prescription {
   const [sets, reps, weight] = ladder[week - 1];
-  const plus = amrap && week !== DELOAD_WEEK;
+  const plus = amrap && week !== TEST_WEEK;
   return { sets, reps, repsLabel: plus ? `${reps}+` : undefined, weightLb: weight, loadLabel: load(weight) };
 }
 
@@ -286,8 +296,8 @@ export function warmupSets(ex: ProgramExercise): RampSet[] {
 // Days
 // ---------------------------------------------------------------------------
 
-const DELOAD_CUE = "Deload week: lighter and fewer sets. Leave at least 3 reps in the tank on every set.";
-const deload = (week: number, cue: string) => (week === DELOAD_WEEK ? DELOAD_CUE : cue);
+const TEST_WEEK_CUE = "Test week: lighter and fewer sets so you come in fresh. Leave at least 3 reps in the tank on every set.";
+const testWeekCue = (week: number, cue: string) => (week === TEST_WEEK ? TEST_WEEK_CUE : cue);
 
 export const PROGRAM_DAYS: ProgramDay[] = [
   {
@@ -300,33 +310,33 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         rx: (w) => ladderRx(BENCH_VOLUME, w),
         ramp: (w) => barRamp(BENCH_VOLUME[w - 1][2]),
         cue: (w) =>
-          deload(w,
+          testWeekCue(w,
             w === 1
-              ? "You did 150 × 8, 8, 8 on Nov 2. This block adds sets before weight: 4 × 8 this week, 5 × 8 next. Same setup every set: modest arch, shoulder blades pinned (your Nov 2 note says the shoulder slipped on the first set), touch and press. If a set drops to 6–7, repeat the week."
-              : "You did 155 × 8, 8, 8, 8 on Nov 16 and 160 × 8, 8, 8, 8, 8 on Nov 23, 5 lb over the plan with every rep there both times. The ladder climbs from 160: 4 × 8 at 165, 5 × 8 at 165, then 5 × 8 at 170. A clean week moves to the next step (a set first, then 5 lb). If a set drops to 6–7, repeat this load and set count next week. Shoulder blades pinned, modest arch."),
+              ? "You did 150 × 8, 8, 8 on Nov 2. Fixed 4 × 8 all block, weight only moves when every set hits 8. Same setup every set: modest arch, shoulder blades pinned (your Nov 2 note says the shoulder slipped on the first set), touch and press. If a set drops to 6–7, repeat the week."
+              : "You did 160 × 8 × 5 on Nov 23, then 170 × 8 × 4 on Nov 30 (e1RM 215, every rep there). It stays 4 × 8 all block: every set at 8 → +5 lb next week (175, then 180). If a set drops to 6–7, repeat the load. Shoulder blades pinned, modest arch."),
       },
       {
         name: "Deadlift · volume", hevyTitle: "Deadlift (Barbell)", tier: "T2", restSeconds: 150,
         rx: (w) => ladderRx(DEADLIFT_VOLUME, w),
         ramp: (w) => dlRamp(DEADLIFT_VOLUME[w - 1][2]),
         cue: (w) =>
-          deload(w,
-            "GZCLP's T2 deadlift: the second, lighter pull of the week (Friday is the heavy one). You did 225 × 8, 8, 8 on Nov 16, all three sets clean, and no deadlift was logged on Nov 23, so week 3 repeats 230. Leave 2 reps in the tank, since you paddle tonight. Reset every rep: bar over mid-foot, lats tight, push the floor away. All 3 sets at 8 → +5 lb next week. If the back goes over 3/10, stop and tell me."),
+          testWeekCue(w,
+            "GZCLP's T2 deadlift: the second, lighter pull of the week (Friday is the heavy one). You did 225 × 8, 8, 8 on Nov 16, all three sets clean, and no deadlift was logged on Nov 23 or Nov 30 (hip thrust instead), so 230 repeats in week 4. Leave 2 reps in the tank, since you paddle tonight. Reset every rep: bar over mid-foot, lats tight, push the floor away. All 3 sets at 8 → +5 lb next week. If the back goes over 3/10, stop and tell me."),
       },
       {
         name: "Seated DB Shoulder Press", hevyTitle: "Shoulder Press (Dumbbell)", tier: "T2", restSeconds: 120,
         rx: (w) => ({ sets: acc(w), reps: 8, repsLabel: "8–10", weightLb: 50, loadLabel: "50s" }),
-        cue: "Bench at 80–90°, back on the pad, elbows slightly forward. You did 45s × 9, 9, 9 on Nov 16, then 50s × 6, 7, 7 on Nov 23. Stay at 50s until all 3 sets hit 8, then build to 10 before going up.",
+        cue: "Bench at 80–90°, back on the pad, elbows slightly forward. You did 45s × 9, 9, 9 on Nov 16, 50s × 6, 7, 7 on Nov 23, then 50s × 8, 8, 8 on Nov 30. Stay at 50s and build all 3 sets to 10 before going up to 55s.",
       },
       {
         name: "Nautilus Rear Delt Fly", hevyTitle: "Nautilus Rear Delt Fly", tier: "T3", restSeconds: 0, superset: "A",
         rx: (w) => ({ sets: acc(w), reps: 8, repsLabel: "8–12", weightLb: 50, loadLabel: "50 lb" }),
-        cue: "Superset with the pushdown: fly, then straight into the pushdown, rest 60 s. Lead with the elbows, no shrugging. You swapped to this machine on Nov 16 and Nov 23: 50 × 6, 6, 6, then 50 × 7, 7, 7. Build to 12 before adding weight.",
+        cue: "Superset with the pushdown: fly, then straight into the pushdown, rest 60 s. Lead with the elbows, no shrugging. You did 50 × 6, 6, 6 (Nov 16), 50 × 7, 7, 7 (Nov 23) and 50 × 9, 9, 9 (Nov 30). Build to 12 before adding weight.",
       },
       {
         name: "Triceps Pushdown", hevyTitle: "Triceps Pushdown", tier: "T3", restSeconds: 60, superset: "A",
         rx: (w) => ({ sets: acc(w), reps: 8, repsLabel: "8–12", weightLb: 50, loadLabel: "50 lb" }),
-        cue: "Cable pushdown, superset with the rear delt fly. Elbows pinned to the sides, full lockout, 2 s down. You swapped to this on Nov 16 and Nov 23: 45 × 8, 50 × 6, 6, then 50 × 7, 7, 7. Build to 12 before adding weight. Stop the set if the elbow goes over 3/10.",
+        cue: "Cable pushdown, superset with the rear delt fly. Elbows pinned to the sides, full lockout, 2 s down. You did 50 × 6, 6 (Nov 16), 50 × 7, 7, 7 (Nov 23) and 50 × 9, 8, 8 (Nov 30). Build to 12 before adding weight. Stop the set if the elbow goes over 3/10.",
       },
     ],
   },
@@ -340,7 +350,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         rx: (w) => ladderRx(PAUSED_BENCH, w),
         ramp: (w) => barRamp(PAUSED_BENCH[w - 1][2]),
         cue: (w) =>
-          deload(w,
+          testWeekCue(w,
             "Back on Wednesday at your request, since the 225 attempt on Nov 13 stalled near the end of the rep. Touch the chest, hold a still 1 s pause, then press: no bounce, same bar path every rep. You did 165 × 5, 5, 5, 4 on Nov 18, so 165 repeats until all 4 sets hit 5, then +5 lb. Stop if the elbow goes over 3/10."),
       },
       {
@@ -348,7 +358,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         rx: (w) => ladderRx(SQUAT, w),
         ramp: (w) => barRamp(SQUAT[w - 1][2]),
         cue: (w) =>
-          deload(w,
+          testWeekCue(w,
             "The week's only squat day, so this is the main squat effort. No squat was logged on Nov 18 (barbell lunges 95 × 8 × 4 instead), so it starts at 200 as planned. Before that: 215 × 3, 3, 3, 3, 6 on Nov 2 and 185 × 8, 8, 8 on Nov 11. If you swapped because something hurt, tell me and I will rework the lower-body days. Brace into the belt before every rep, hit depth, drive up. Leave 1–2 in the tank since you paddle tonight. All 5 sets at 5 → +5 lb; a missed set repeats the load."),
       },
       {
@@ -426,26 +436,31 @@ export const PROGRAM_DAYS: ProgramDay[] = [
     ],
   },
   {
-    key: "Fri", offset: 4, title: "Bench heavy · Deadlift heavy · Pull-up volume", paddle: false, minutes: 75, repeatsWeekly: false,
+    key: "Fri", offset: 4, offsetByWeek: { 3: 5 }, title: "Bench heavy · Deadlift heavy · Pull-up volume", paddle: false, minutes: 75, repeatsWeekly: false,
     note: (w) => warmupNote(gymWarmup("Fri", w)),
     warmup: (w) => gymWarmup("Fri", w),
     exercises: [
       {
         name: "Bench Press · heavy", hevyTitle: "Bench Press (Barbell)", tier: "T1", restSeconds: 150,
-        rx: (w) => ladderRx(BENCH_HEAVY, w, true),
-        ramp: (w) => (w === DELOAD_WEEK ? BENCH_HEAVY_RAMP_W6 : barRamp(BENCH_HEAVY[w - 1][2])),
+        rx: (w) =>
+          isTest(w)
+            ? { sets: 1, reps: 3, repsLabel: "3RM test", weightLb: null, loadLabel: "work up to a heavy 3" }
+            : ladderRx(BENCH_HEAVY, w, true),
+        ramp: (w) => (isTest(w) ? BENCH_TEST_RAMP : barRamp(BENCH_HEAVY[w - 1][2])),
         cue: (w) =>
-          deload(w,
+          isTest(w)
+            ? "3RM test: do the pull-up AMRAP first if you can, then work up to the heaviest triple you can lock out. Bar, 135 × 5, 165 × 3, 180 × 1, then attempts at 195, 200 and 205, with 210 only if 205 moved fast. Stop at a true grind. No failed attempts. Your 185 × 5 estimates a triple near 195, and 170 × 8 at about RPE 8 (two reps left) near 205, so 205 is the target. Log every set."
+            : testWeekCue(w,
             w === 1
               ? "Heavy day, now 5s instead of 3s for more volume. 175 is about 82% of the 210–215 you think your max is (225 was missed on Nov 13), and your last heavy sets were 185 × 3 × 5 on Nov 6. Last set AMRAP, 1 clean rep left. Every set at 5+ → +5 lb; AMRAP of 8+ → an extra +5. A missed set repeats the load."
               : "You did 185 × 4, 4, 4, 4, 4 on Nov 20, then 185 × 5 × 5 on Nov 27 (e1RM 216), every set at target, so +5 lb now. Last set AMRAP, 1 clean rep left. Every set at 5+ → +5 lb; AMRAP of 8+ → an extra +5. A missed set repeats the load. Feet planted, glutes on the bench."),
       },
       {
-        name: "Deadlift · heavy", hevyTitle: "Deadlift (Barbell)", tier: "T1", restSeconds: 150,
+        name: "Deadlift · heavy", hevyTitle: "Deadlift (Barbell)", tier: "T1", restSeconds: 150, weeks: [1, 2, 4, 5, 6, 7],
         rx: (w) => ladderRx(DEADLIFT_HEAVY, w, true),
         ramp: (w) => dlRamp(DEADLIFT_HEAVY[w - 1][2]),
         cue: (w) =>
-          deload(w,
+          testWeekCue(w,
             w === 1
               ? "GZCLP T1. You did 275 × 3, 2, 2 on Nov 6 (missed reps, e1RM 302) and 225 × 6, 7, 8 on Nov 13, so the ladder restarts at 255 and climbs 10, then 5 a week. Reset every rep: bar over mid-foot, lats tight, push the floor away. Last set AMRAP, 1 clean rep left. A set under 3 repeats the load."
               : "No heavy deadlift was logged on Nov 20, and you did 255 × 5, 5 on Nov 27 (e1RM 297, but only 2 of 5 sets), so 255 repeats in week 3. Last heavy sets: 275 × 3, 2, 2 on Nov 6, and 225 × 8, 8, 8 on Nov 16 (Monday volume). Reset every rep: bar over mid-foot, lats tight, push the floor away. Last set AMRAP, 1 clean rep left. Every set at 3+ → next step; a set under 3 repeats the load. If something hurt, tell me and I will change the plan."),
@@ -453,32 +468,32 @@ export const PROGRAM_DAYS: ProgramDay[] = [
       {
         name: "Pull-up · volume", hevyTitle: "Pull Up", tier: "T2", restSeconds: 90,
         rx: (w) => {
-          if (w === DELOAD_WEEK) return { sets: 1, repsLabel: "max (test)", weightLb: 0, loadLabel: "BW" };
+          if (isTest(w)) return { sets: 1, repsLabel: "max (test)", weightLb: 0, loadLabel: "BW" };
           const v = PULLUP_VOLUME[w - 1];
           return { sets: v.sets, reps: v.size, repsLabel: `${v.size}, set 1 max`, weightLb: 0, loadLabel: `BW · ${v.total} reps total` };
         },
         primer: [SCAP_PULLUP],
         cue: (w) => {
-          if (w === DELOAD_WEEK)
-            return "Pull-up AMRAP test: one all-out set after scapular pull-ups. Bench and deadlift are light this week, so you come in fresh. Dead hang at the bottom, chin over the bar, no kipping. Best recent sets: 18 (Nov 20) and 14 (Aug 5). Log the number; it sets up the next block.";
+          if (isTest(w))
+            return "Pull-up AMRAP test: one all-out set after scapular pull-ups, before the bench 3RM if you can. Do it first, before anything else on the day. Dead hang at the bottom, chin over the bar, no kipping. Best recent sets: 18 (Nov 20) and 14 (Aug 5). Log the number. Best recent: 18 (Nov 20) and 17 (Nov 27), so aim for 17–19 and stop at the first rep you can't finish clean.";
           const v = PULLUP_VOLUME[w - 1];
           return `Training for the AMRAP test (Armstrong / 7 Weeks to 50 style). Set 1 is a max set: dead hang, chin over the bar, stop when form breaks. Then sets of ${v.size} with 90 s rest (take a full 2 min after the max set) until you reach ${v.total} reps in total, max set included; log however many sets that takes. If a set falls short of ${v.size}, finish the total in smaller sets. You did 18, 8, 5, 4, 4, 3 on Nov 20 (42 reps) and 17, 6, 5, 5, 5, 3, 5 on Nov 27 (46 reps against 45).`;
         },
       },
       {
-        name: "45° Back Extension", hevyTitle: "Back Extension (Weighted Hyperextension)", tier: "T3", restSeconds: 0, superset: "A",
+        name: "45° Back Extension", hevyTitle: "Back Extension (Weighted Hyperextension)", tier: "T3", restSeconds: 0, superset: "A", weeks: [1, 2, 4, 5, 6, 7],
         rx: (w) => ({ sets: acc(w), reps: 8, repsLabel: "8–10", weightLb: 95, loadLabel: "95 lb" }),
         cue: "Superset with the hammer curl: back extension, then straight into the curl, rest 60 s. Hinge at the hips with a neutral spine and a 2 s hold at the top. You did 90 × 10, 10, 10 on Nov 20, then 95 × 8, 8, 8 on Nov 27. Build to 3 × 10 at 95 before adding weight. If the session is past 75 min, this pair is the first to go.",
       },
       {
-        name: "Hammer Curl", hevyTitle: "Hammer Curl (Dumbbell)", tier: "T3", restSeconds: 60, superset: "A",
+        name: "Hammer Curl", hevyTitle: "Hammer Curl (Dumbbell)", tier: "T3", restSeconds: 60, superset: "A", weeks: [1, 2, 4, 5, 6, 7],
         rx: (w) => ({ sets: acc(w), reps: 8, repsLabel: "8–12", weightLb: 25, loadLabel: "25s" }),
         cue: "Superset with the back extension. Back to 25s: 30 × 5, 5 on Nov 13 was a grind, and heavy hammer curls have flared the elbow before. Slow 3 s lowering, no swinging. You did 25 × 9, 9, 9 on Nov 20, then 25 × 10, 10, 10 on Nov 27. Build all 3 sets to 12 at 25s before trying 30s again. Stop the set if the elbow goes over 3/10.",
       },
     ],
   },
   {
-    key: "Sun", offset: 6, title: "Weighted pull-up · Rows · Shoulders · Core", paddle: false, minutes: 70, repeatsWeekly: false,
+    key: "Sun", offset: 6, offsetByWeek: { 3: 5 }, title: "Weighted pull-up · Rows · Shoulders · Core", paddle: false, minutes: 70, repeatsWeekly: false,
     note: (w) => warmupNote(gymWarmup("Sun", w)),
     warmup: (w) => gymWarmup("Sun", w),
     exercises: [
@@ -488,25 +503,25 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         ramp: () => pullUpRamp(),
         primer: [SCAP_PULLUP],
         cue: (w) =>
-          deload(w,
+          testWeekCue(w,
             w === 1
               ? "Your #2 lift. You did +60 × 3, 3, 3, 3, 3 on Nov 15, all five sets, so +65 now. Scapular pull-ups first. Dead hang, shoulders down first, chin clearly over. Last set AMRAP, 1 clean rep left. Every set at 3+ → +5; a miss repeats. Your Aug 10 best is +70 × 3."
-              : "You did +65 × 3, 3, 2 then +62.5 × 3, 3 on Nov 22: one set short and two sets dropped, so +65 repeats. Scapular pull-ups first. Dead hang, shoulders down first, chin clearly over. Last set AMRAP, 1 clean rep left. Every set at 3+ → +5; a miss repeats. Your Aug 10 best is +70 × 3."),
+              : "You did +62.5 × 4 × 5 on Nov 29 (after +65 × 3, 3, 2 on Nov 22). Rep range 4–5, one step a week: the target is on the plan, last set AMRAP. Every set at the top of the range → next week is the next step (reps first, then +2.5 lb with the reps back at 4). A miss repeats the week. Scapular pull-ups first. Dead hang, shoulders down first, chin clearly over. Your Aug 10 best is +70 × 3."),
       },
       {
         name: "Chest-Supported Row (Nautilus Upper Back Row)", hevyTitle: "Nautilus Upper Back Row", tier: "T2", restSeconds: 0, superset: "A",
         rx: (w) => ({ sets: acc(w), reps: 6, repsLabel: "6–10", weightLb: 140, loadLabel: "140 lb" }),
-        cue: "Superset with the single-arm row: upper back row, then straight into the single-arm row, rest 90 s. Chest on the pad so the lower back rests before Monday. You did 130 × 8, 8, 8 on Nov 15, then 140 × 6, 6, 6 on Nov 22. Stay at 140 until all 3 sets hit 10, then add weight.",
+        cue: "Superset with the single-arm row: upper back row, then straight into the single-arm row, rest 90 s. Chest on the pad so the lower back rests before Monday. You did 130 × 8, 8, 8 on Nov 15, then 140 × 6, 6, 6 on Nov 22 and 140 × 8, 8, 8 on Nov 29. Stay at 140 until all 3 sets hit 10, then add weight.",
       },
       {
         name: "Single-Arm Cable Row", hevyTitle: "Single Arm Cable Row", tier: "T3", restSeconds: 90, superset: "A",
-        rx: (w) => ({ sets: acc(w), reps: 8, repsLabel: "8–10 / arm", weightLb: 66, loadLabel: "66 lb" }),
-        cue: "Superset with the upper back row. Reach long, then pull the elbow to the hip without twisting. You did 66 × 8, 8, 8 on Nov 22, so stay at 66 until all 3 sets hit 10. The single-arm machine row (120 × 8, 8 on Nov 8) is a fine swap.",
+        rx: (w) => ({ sets: acc(w), reps: 8, repsLabel: "8–10 / arm", weightLb: 71, loadLabel: "71 lb" }),
+        cue: "Superset with the upper back row. Reach long, then pull the elbow to the hip without twisting. You did 66 × 8, 8, 8 on Nov 22, then 66 × 10, 10, 10 on Nov 29, the top of the range, so 71 now. Build back to 10 before the next jump. The single-arm machine row (120 × 8, 8 on Nov 8) is a fine swap.",
       },
       {
         name: "DB Lateral Raise", hevyTitle: "Lateral Raise (Dumbbell)", tier: "T3", restSeconds: 0, superset: "B",
         rx: (w) => ({ sets: acc(w), reps: 10, repsLabel: "10–15", weightLb: 20, loadLabel: "20s" }),
-        cue: "Superset with the pec fly: raise, then straight into the fly, rest 60 s. You did 20s × 11, 11, 11 on Nov 22. Build to 15 before going up. Drop to 15s if form breaks.",
+        cue: "Superset with the pec fly: raise, then straight into the fly, rest 60 s. You did 20s × 11, 11, 11 on Nov 22, then 12, 12, 12 on Nov 29. Build to 15 before going up. Drop to 15s if form breaks.",
       },
       {
         name: "Pec Fly", hevyTitle: "Nautilus Pec Fly", tier: "T3", restSeconds: 60, superset: "B",
@@ -597,7 +612,7 @@ export function restLabel(seconds: number): string {
 /** Calendar date for a day of a week, as YYYY-MM-DD (no timezone math — the program is date-based). */
 export function dayDate(week: number, day: ProgramDay): string {
   const [y, m, d] = PROGRAM_START.split("-").map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d + (week - 1) * 7 + day.offset));
+  const date = new Date(Date.UTC(y, m - 1, d + (week - 1) * 7 + (day.offsetByWeek?.[week] ?? day.offset)));
   return date.toISOString().slice(0, 10);
 }
 

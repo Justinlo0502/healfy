@@ -1,6 +1,6 @@
 ---
 name: healfy-update
-description: Post-workout update for the current lifting block (Regressive Underload, Nov 16 – Dec 27, 2026). Use when the user's message starts with "update:" (or says "healfy update"). Syncs Hevy, briefs every newly logged session, revises the remaining weeks' loads and exercises from the logged weights, comments and swaps, refreshes expected-vs-actual 1RM and PR outlook, and pushes the changes to Hevy. Done sessions get a check mark on /dashboard/program automatically.
+description: Post-workout update for the current lifting block (Regressive Underload, Nov 16 – Jan 3, 2027). Use when the user's message starts with "update:" (or says "healfy update"). Syncs Hevy, briefs every newly logged session, revises the remaining weeks' loads and exercises from the logged weights, comments and swaps, refreshes expected-vs-actual 1RM and PR outlook, and pushes the changes to Hevy. Done sessions get a check mark on /dashboard/program automatically.
 allowed-tools: Bash(npx tsx scripts/healfy-update.ts*) Bash(npx tsx scripts/routine-cleanup.ts*) Bash(npx tsx scripts/push-program.ts*) Bash(npx tsc --noEmit*)
 ---
 
@@ -48,13 +48,14 @@ Keys already in `BRIEFINGS` are never re-written unless the user asks (`--all`).
 
 Use the "Proposed loads" section as the starting point. The rules it encodes (from the Rules panel on `/dashboard/program`):
 
-- T1 AMRAP lifts (Fri bench heavy 5×5+, Fri deadlift 5×3+, Sun weighted pull-up 5×3+): every set at target → load lifted + step
-  (deadlift 10, pull-up 5, bench 5). A miss repeats the load. Bench heavy AMRAP of 8+ (target + 3) adds an extra 5 lb.
+- Sun weighted pull-up is double progression: rep range 4–5, one step a week (5×4, then 5×5 at the same load, then +2.5 lb and 5×4); +2.5 lb only after every set hit 5.
+- T1 AMRAP lifts (Fri bench heavy 5×5+, Fri deadlift 5×3+): every set at target → load lifted + step
+  (deadlift 10, bench 5). A miss repeats the load. Bench heavy AMRAP of 8+ (target + 3) adds an extra 5 lb.
 - Fixed-rep compounds (Mon bench volume, Mon deadlift 3×8, Wed paused bench 4×5, Wed squat 5×5): every set at target → +5, otherwise
-  repeat. Monday bench adds a set before it adds weight (4×8 → 5×8), so a clean 4×8 week moves to 5×8 at the same load.
+  repeat. Monday bench is a fixed 4×8: a clean week is +5 lb, never an added set.
 - Friday bodyweight pull-ups are a weekly rep total (one max set, then sets of 6–7): note the max set and the total, and keep the
-  planned totals unless the max set moved a lot. Week 6 Friday is the AMRAP test.
-- Week 6 is a deload: keep its loads light whatever the ladder says.
+  planned totals unless the max set moved a lot. Week 7 Friday is the AMRAP test, with the bench 3RM.
+- Week 7 is the test week: keep its loads light whatever the ladder says. There is no deload week in the block; the user takes the week after off.
 - Accessories: every set at the top of the rep range → smallest jump (2 lb under 40 lb, else 5). Otherwise stay and add reps.
 - The ladder follows the lifter: the load actually lifted is the new base, and later weeks climb from there.
 - A skipped session or skipped exercise never advances the ladder.
@@ -93,11 +94,11 @@ The swapped-in move must exist as a Hevy exercise template ("Hevy exercise exist
 
 The last report section comes from `src/lib/progress.ts` (`liftProgress`), the one algorithm for expected vs actual 1RM (Epley,
 best set of 10 reps or fewer per session). Do not recompute by hand and do not edit the frozen `baselineLb` arrays there: they are
-the original Nov 15 plan of the current block on purpose (week 6 is a deload and is not compared).
+the original Nov 15 plan of the current block on purpose (weeks 6 and 7 have no baseline and are not compared).
 
 - Report, per tracked lift: latest actual vs expected, the gap, end-of-block pace (`onPaceFor`), and whether that beats the best
   before the block or in it (`PR EXPECTED` or not).
-- Week 6 is a deload, not a bench test. Report the end-of-week-5 pace and what it suggests for the next block's starting loads.
+- Week 7 is the 3RM bench and pull-up AMRAP test. Report the end-of-week-5 pace (the last compared week) and what it suggests for the test.
 - If a tracked lift's exercise name changes in `program.ts`, update `TRACKED_LIFTS` in `progress.ts` to match.
 
 ## 6. Log it
