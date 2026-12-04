@@ -1,6 +1,5 @@
 // Deterministic, no-AI-call translation of an activity's precomputed
-// metrics into plain-English sentences. Zero external dependency (unlike
-// the per-activity chatbot, which needs ANTHROPIC_API_KEY) — always
+// metrics into plain-English sentences. No external dependency, so it is
 // available immediately after sync.
 
 import {

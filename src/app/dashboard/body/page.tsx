@@ -7,7 +7,7 @@ import BodyCharts, { type WeighInPoint } from "./BodyCharts";
 import { Scale } from "lucide-react";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const TABLE_ROWS = 20;
+const TABLE_ROWS = 10;
 const REWEIGH_WINDOW_MS = 10 * 60 * 1000;
 const RATE_WINDOW_DAYS = 28;
 const RATE_MIN_SPAN_DAYS = 14;
@@ -136,8 +136,7 @@ export default async function BodyPage() {
         Body
       </h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        Weigh-ins from your Renpho scale. Single readings bounce around with water and food, so
-        judge progress by the 7-day average line rather than day to day.
+        Judge progress by the 7-day average line. Single weigh-ins swing with water and food.
       </p>
 
       <dl className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -161,8 +160,7 @@ export default async function BodyPage() {
                 <th className="py-2 pr-4 font-medium">Date</th>
                 <th className="py-2 pr-4 text-right font-medium">Weight</th>
                 <th className="py-2 pr-4 text-right font-medium">Body fat</th>
-                <th className="py-2 pr-4 text-right font-medium">Muscle mass</th>
-                <th className="py-2 text-right font-medium">Water</th>
+                <th className="py-2 text-right font-medium">Muscle mass</th>
               </tr>
             </thead>
             <tbody className="tabular-nums font-mono whitespace-nowrap">
@@ -179,10 +177,9 @@ export default async function BodyPage() {
                   <td className="py-2 pr-4 text-right">
                     {m.bodyFatPct != null ? `${m.bodyFatPct.toFixed(2)}%` : "—"}
                   </td>
-                  <td className="py-2 pr-4 text-right">
+                  <td className="py-2 text-right">
                     {m.muscleMassKg != null ? `${(m.muscleMassKg * LB_PER_KG).toFixed(2)} lb` : "—"}
                   </td>
-                  <td className="py-2 text-right">{m.waterPct != null ? `${m.waterPct.toFixed(2)}%` : "—"}</td>
                 </tr>
               ))}
             </tbody>

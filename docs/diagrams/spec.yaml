@@ -37,7 +37,6 @@ pages:
       - {id: strava,     label: "Strava API",            type: external, source_file: src/lib/strava.ts}
       - {id: garmin,     label: "Garmin Connect",        type: external, source_file: src/lib/garmin.ts}
       - {id: hevy,       label: "Hevy API",              type: external, source_file: src/lib/hevy.ts}
-      - {id: anthropic,  label: "Anthropic API",         type: external, source_file: src/app/api/chat/route.ts}
     connections:
       - {from: browser,  to: edge,     label: "HTTPS"}
       - {from: edge,     to: proxy,    label: "matched paths"}
@@ -50,7 +49,6 @@ pages:
       - {from: api,      to: strava,   label: "OAuth + REST"}
       - {from: api,      to: garmin,   label: "garmin-connect"}
       - {from: api,      to: hevy,     label: "REST + api-key"}
-      - {from: api,      to: anthropic, label: "Messages API"}
 
   - name: Env Vars
     blocks:
@@ -59,20 +57,17 @@ pages:
       - {id: e_enc,      label: "ENCRYPTION_KEY",        type: io, source_file: src/lib/crypto.ts}
       - {id: e_cron,     label: "CRON_SECRET",           type: io, source_file: src/app/api/sync/route.ts}
       - {id: e_strava,   label: "STRAVA_*\n(id/secret/URI)", type: io, source_file: src/lib/strava.ts}
-      - {id: e_ai,       label: "ANTHROPIC_API_KEY",     type: io, source_file: src/app/api/chat/route.ts}
       - {id: db_ts,      label: "lib/db.ts",             type: module, source_file: src/lib/db.ts}
       - {id: auth_ts,    label: "lib/auth.ts\nproxy.ts", type: module, source_file: src/proxy.ts}
       - {id: crypto_ts,  label: "lib/crypto.ts",         type: module, source_file: src/lib/crypto.ts}
       - {id: sync_api,   label: "api/sync/*",            type: module, source_file: src/app/api/sync/route.ts}
       - {id: strava_ts,  label: "lib/strava.ts",         type: module, source_file: src/lib/strava.ts}
-      - {id: chat_api,   label: "api/chat routes",       type: module, source_file: src/app/api/chat/route.ts}
     connections:
       - {from: e_db,      to: db_ts,     label: "pg connection"}
       - {from: e_session, to: auth_ts,   label: "JWT sign/verify"}
       - {from: e_enc,     to: crypto_ts, label: "encrypt tokens"}
       - {from: e_cron,    to: sync_api,  label: "Bearer check", kind: control}
       - {from: e_strava,  to: strava_ts, label: "OAuth app creds"}
-      - {from: e_ai,      to: chat_api,  label: "API key"}
 
   - name: Cron Jobs
     blocks:

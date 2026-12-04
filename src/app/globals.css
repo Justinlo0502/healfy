@@ -5,6 +5,7 @@
    mono for data, replacing the earlier flat Strava-orange/teal clone. */
 
 :root {
+  color-scheme: light dark;
   --background: #f3ead9;
   --surface: #fffdf6;
   --surface-2: #ecdfc0;
@@ -142,4 +143,15 @@ h3 {
 
 .exercise-photo-frame-b {
   animation: exercise-photo-crossfade 3.2s ease-in-out infinite reverse;
+}
+
+/* Hold the start position instead of looping when motion is reduced. */
+@media (prefers-reduced-motion: reduce) {
+  .exercise-photo-frame-a,
+  .exercise-photo-frame-b {
+    animation: none;
+  }
+  .exercise-photo-frame-b {
+    opacity: 0;
+  }
 }

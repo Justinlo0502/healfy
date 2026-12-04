@@ -134,43 +134,6 @@ export function personalRecord(
   return { exerciseTemplateId, title, heaviestSet, bestOneRm };
 }
 
-export type HeaviestLiftEver = {
-  exerciseTemplateId: string;
-  title: string;
-  weightKg: number;
-  reps: number;
-  date: Date;
-};
-
-/** The single heaviest weight_reps set ever logged, across the whole account — for a hero stat. */
-export function heaviestLiftEver(
-  workouts: HevyWorkoutRow[],
-  templates: HevyTemplateRow[]
-): HeaviestLiftEver | null {
-  const weightRepsIds = new Set(
-    templates.filter((t) => t.type === "weight_reps").map((t) => t.hevyExerciseTemplateId)
-  );
-  let best: HeaviestLiftEver | null = null;
-  for (const w of workouts) {
-    for (const ex of exercisesOf(w)) {
-      if (!weightRepsIds.has(ex.exercise_template_id)) continue;
-      for (const s of ex.sets) {
-        if (s.type === "warmup" || s.weight_kg == null || s.reps == null) continue;
-        if (!best || s.weight_kg > best.weightKg) {
-          best = {
-            exerciseTemplateId: ex.exercise_template_id,
-            title: ex.title,
-            weightKg: s.weight_kg,
-            reps: s.reps,
-            date: w.startTime,
-          };
-        }
-      }
-    }
-  }
-  return best;
-}
-
 export type LiftStatTiles = {
   totalWorkouts: number;
   workoutsThisYear: number;

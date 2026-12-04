@@ -1,5 +1,5 @@
 // Garmin integration: login, session persistence, and the sync job that
-// pulls daily readiness metrics + scheduled workouts into our own DB.
+// pulls daily readiness metrics and activities into our own DB.
 //
 // This talks to Garmin Connect through the unofficial `garmin-connect` npm
 // package, which reverse-engineers Garmin's private web API (there's no
@@ -20,8 +20,6 @@
 import { GarminConnect } from "garmin-connect";
 import type {
   IGarminTokens,
-  IWorkout,
-  IWorkoutDetail,
 } from "garmin-connect/dist/garmin/types";
 import type { SleepData } from "garmin-connect/dist/garmin/types/sleep";
 import { db } from "@/lib/db";
@@ -36,7 +34,6 @@ import {
 } from "@/lib/insights";
 
 const DAILY_METRICS_LOOKBACK_DAYS = 14;
-const WORKOUT_FETCH_LIMIT = 50;
 const ACTIVITY_FETCH_LIMIT = 100;
 
 // Same host the package's own typed methods (getHeartRate, getSleepData)
@@ -140,7 +137,7 @@ type DailyMetricFields = {
  * Optional local-dev-only sidecar (garmin-poc/server.py) that wraps
  * python-garminconnect, which — unlike garmin-connect@1.6.2 — has typed
  * methods for every field Healfy needs, including Body Battery, training
- * readiness, and real scheduled-workout dates. Only used when
+ * and training readiness. Only used when
  * GARMIN_SIDECAR_URL is set (never in production/Vercel); any failure
  * (unset, unreachable, non-200) falls through to the garmin-connect-based
  * logic below, so behavior is unchanged when it's not running.
@@ -159,28 +156,6 @@ async function fetchDailyMetricsFromSidecar(date: Date): Promise<DailyMetricFiel
     });
     if (!res.ok) return null;
     return (await res.json()) as DailyMetricFields;
-  } catch {
-    return null;
-  }
-}
-
-type SidecarWorkout = {
-  garminWorkoutId: string;
-  name: string;
-  scheduledDate: string;
-  structure: unknown;
-};
-
-async function fetchWorkoutsFromSidecar(limit: number): Promise<SidecarWorkout[] | null> {
-  const base = getSidecarBaseUrl();
-  if (!base) return null;
-
-  try {
-    const res = await fetch(`${base}/workouts?limit=${limit}`, {
-      signal: AbortSignal.timeout(30000),
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as SidecarWorkout[];
   } catch {
     return null;
   }
@@ -470,103 +445,14 @@ async function fetchDailyMetrics(client: GarminConnect, date: Date): Promise<Dai
   return { bodyBattery, hrvStatus, hrvMs, restingHR, sleepScore, trainingReadiness };
 }
 
-/**
- * Scheduled workouts. When the local-dev sidecar is running, it's the sole
- * source: python-garminconnect has a real calendar/scheduling endpoint
- * (get_scheduled_workouts), giving actual scheduled dates instead of a
- * guess — something garmin-connect@1.6.2 simply cannot provide (the
- * README's `scheduleWorkout` example doesn't correspond to any method that
- * actually exists on GarminConnect in this version).
- *
- * On sidecar failure/absence (always true in production), falls back to
- * garmin-connect's workout library — getWorkouts()/getWorkoutDetail() —
- * which is where Runna-pushed workouts land (Runna creates structured
- * workouts in Garmin's workout library). Since IWorkout has no
- * scheduledDate field there, updateDate (falling back to createdDate, then
- * now) is used as the closest available proxy for "when this was
- * pushed/updated".
- */
-async function syncWorkouts(client: GarminConnect, athleteId: string): Promise<number> {
-  const sidecarWorkouts = await fetchWorkoutsFromSidecar(WORKOUT_FETCH_LIMIT);
-  if (sidecarWorkouts) {
-    let workoutsSynced = 0;
-    for (const w of sidecarWorkouts) {
-      const scheduledDate = new Date(w.scheduledDate);
-      await db.plannedWorkout.upsert({
-        where: { garminWorkoutId: w.garminWorkoutId },
-        create: {
-          athleteId,
-          garminWorkoutId: w.garminWorkoutId,
-          name: w.name,
-          scheduledDate,
-          structure: w.structure as object,
-        },
-        update: {
-          name: w.name,
-          scheduledDate,
-          structure: w.structure as object,
-        },
-      });
-      workoutsSynced++;
-    }
-    return workoutsSynced;
-  }
-
-  let list: IWorkout[] = [];
-  try {
-    list = await client.getWorkouts(0, WORKOUT_FETCH_LIMIT);
-  } catch {
-    return 0;
-  }
-
-  let workoutsSynced = 0;
-
-  for (const workout of list) {
-    if (workout.workoutId == null) continue;
-    const garminWorkoutId = String(workout.workoutId);
-
-    let detail: IWorkout | IWorkoutDetail = workout;
-    try {
-      detail = await client.getWorkoutDetail({ workoutId: garminWorkoutId });
-    } catch {
-      // fall back to the summary if the detail fetch fails; still store what we have
-    }
-
-    const scheduledDateRaw = detail.updateDate ?? detail.createdDate ?? new Date();
-    const scheduledDate = new Date(scheduledDateRaw);
-    const name = detail.workoutName ?? "Garmin workout";
-
-    await db.plannedWorkout.upsert({
-      where: { garminWorkoutId },
-      create: {
-        athleteId,
-        garminWorkoutId,
-        name,
-        scheduledDate,
-        structure: detail as unknown as object,
-      },
-      update: {
-        name,
-        scheduledDate,
-        structure: detail as unknown as object,
-      },
-    });
-    workoutsSynced++;
-  }
-
-  return workoutsSynced;
-}
-
 export type GarminSyncResult = {
   dailyMetricsSynced: number;
-  workoutsSynced: number;
   activitiesSynced: number;
 };
 
 /**
  * Full sync for one athlete: pulls ~14 days of daily readiness metrics
- * (upserted per local-midnight date), the current Garmin workout library
- * (upserted by garminWorkoutId), and — local-dev-sidecar only — completed
+ * (upserted per local-midnight date) and — local-dev-sidecar only — completed
  * activities, then bumps GarminAccount.lastSyncedAt.
  */
 export async function syncGarminForAthlete(athleteId: string): Promise<GarminSyncResult> {
@@ -611,7 +497,6 @@ export async function syncGarminForAthlete(athleteId: string): Promise<GarminSyn
     dailyMetricsSynced++;
   }
 
-  const workoutsSynced = await syncWorkouts(client, athleteId);
   const activitiesSynced = await syncGarminActivities(client, athleteId, athlete);
 
   await db.garminAccount.update({
@@ -619,5 +504,5 @@ export async function syncGarminForAthlete(athleteId: string): Promise<GarminSyn
     data: { lastSyncedAt: new Date() },
   });
 
-  return { dailyMetricsSynced, workoutsSynced, activitiesSynced };
+  return { dailyMetricsSynced, activitiesSynced };
 }

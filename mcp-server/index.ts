@@ -1,19 +1,16 @@
 // MCP server exposing Healfy's own data to Claude Desktop (or any MCP
 // client) over stdio. No ANTHROPIC_API_KEY needed here — Claude Desktop
-// *is* the model; this process only serves tool calls to it, the same role
-// src/lib/chat-tools.ts already plays for the in-app coach.
+// *is* the model; this process only serves tool calls to it.
 //
-// Reuses executeTool() (src/lib/chat-tools.ts) directly for every tool's
-// actual implementation — only the schema declaration is duplicated here in
-// zod, since MCP and the Anthropic SDK use different schema formats with no
-// shared representation.
+// Every tool's implementation lives in executeTool() (src/lib/data-tools.ts);
+// only the zod schemas are declared here.
 
 import "./env";
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { db } from "../src/lib/db";
-import { executeTool } from "../src/lib/chat-tools";
+import { executeTool } from "../src/lib/data-tools";
 import { syncGarminForAthlete } from "../src/lib/garmin";
 
 const server = new McpServer({ name: "healfy", version: "1.0.0" });
@@ -83,22 +80,10 @@ server.registerTool(
 );
 
 server.registerTool(
-  "compare_planned_vs_actual",
-  {
-    description:
-      "Compare the athlete's planned/structured workouts (from their training plan) against what they actually did, for recent and upcoming workouts. Clearly flags planned workouts with no matching completed activity yet.",
-    inputSchema: {
-      days: z.number().optional().describe("How many days back to look for planned workouts. Defaults to 14."),
-    },
-  },
-  (args) => handle("compare_planned_vs_actual", args)
-);
-
-server.registerTool(
   "sync_garmin",
   {
     description:
-      "Pull fresh data from Garmin Connect right now (recent activities, daily recovery metrics, and scheduled workouts) into Healfy's database. Call this before answering questions about today's or very recent training if the data may be stale. Returns counts of what was synced. Takes up to a minute.",
+      "Pull fresh data from Garmin Connect right now (recent activities and daily recovery metrics) into Healfy's database. Call this before answering questions about today's or very recent training if the data may be stale. Returns counts of what was synced. Takes up to a minute.",
     inputSchema: {},
   },
   async () => {

@@ -1,14 +1,13 @@
 # Healfy
 
-A single-athlete training dashboard and AI coach. Pulls activities from Strava, richer recovery/readiness metrics from Garmin Connect, and turns both into real training-load, HR-zone, and plan-vs-actual insight — plus a chatbot that answers questions by querying your own data.
+A single-athlete training dashboard. Shows the current lifting program and how each session went (Hevy), runs (Strava), recovery (Garmin) and body weight (Renpho).
 
 ## Stack
 
 - Next.js 16 (App Router, TypeScript) on Vercel
 - Prisma + Postgres (Neon/Supabase), same database for local dev and production
 - Strava API (official OAuth) for activities and HR/pace streams
-- Garmin Connect via the unofficial `garmin-connect` client, for Body Battery / HRV / training readiness / Runna's structured workouts (optional, opt-in)
-- Claude API (`@anthropic-ai/sdk`) for the AI coach, tool-calling into the local database
+- Garmin Connect via the unofficial `garmin-connect` client, for Body Battery / HRV / training readiness (optional, opt-in)
 
 ## Local development
 
@@ -40,10 +39,6 @@ Go to **Settings → Connect Garmin** and enter your Garmin email/password. This
 
 **Optional, local dev only:** `garmin-connect` has no typed method for Body Battery or training readiness, so those two fields normally come from an undocumented-endpoint fallback (see comments in `src/lib/garmin.ts`). For more reliable values in local dev, run the `garmin-poc/` sidecar (see `garmin-poc/README.md`) and set `GARMIN_SIDECAR_URL` in `.env` — the sync will use it automatically and fall back to the old behavior if it's not running. This is dev-only; production keeps using `garmin-connect` as-is since the sidecar isn't deployed anywhere.
 
-### AI coach
-
-Get an API key at <https://console.anthropic.com>, add a small amount of prepaid credit, and set `ANTHROPIC_API_KEY` in `.env`. Personal usage through the coach chat should run a few dollars a month at most.
-
 ## Deploying
 
 1. Push this repo to GitHub.
@@ -58,4 +53,4 @@ Get an API key at <https://console.anthropic.com>, add a small amount of prepaid
 - `src/lib/strava.ts`, `src/lib/garmin.ts` — the two data sources.
 - `src/app/api/sync/*` — sync jobs, triggered by cron or a logged-in user.
 - `src/app/dashboard/*` — the UI.
-- `src/app/api/chat/*` — the AI coach, grounded in tool calls against the real database.
+- `mcp-server/` — exposes the same data to Claude Desktop / Claude Code over MCP.
