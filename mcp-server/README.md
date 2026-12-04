@@ -1,12 +1,10 @@
 # Healfy MCP server
 
-Exposes Healfy's own data (activities, training load, recovery, planned vs.
-actual) to Claude Desktop over stdio — no `ANTHROPIC_API_KEY` needed, since
+Exposes Healfy's own data (activities, training load, recovery) to Claude
+Desktop over stdio — no `ANTHROPIC_API_KEY` needed, since
 Claude Desktop is the model here; this process only answers tool calls.
 
-Reuses `executeTool()` from `../src/lib/chat-tools.ts` directly, so it's the
-exact same data/logic as the in-app coach — just reachable from Claude
-Desktop (covered by your Pro plan) instead of the API.
+Tool implementations live in `executeTool()` in `../src/lib/data-tools.ts`.
 
 ## Setup
 

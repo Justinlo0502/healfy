@@ -12,18 +12,19 @@ import HevyMuscleBars from "@/components/HevyMuscleBars";
 import HevyExercisePhoto from "@/components/HevyExercisePhoto";
 import {
   consistencyHeatmap,
-  heaviestLiftEver,
   liftStatTiles,
   muscleBalance,
   oneRepMaxSeries,
   personalRecord,
   topLifts,
 } from "@/lib/hevyInsights";
-import { Dumbbell, Flame, Folder, Scale, Timer, Trophy, Zap } from "lucide-react";
+import { Dumbbell } from "lucide-react";
 
-// Personal strength dashboard built from synced Hevy data — stat tiles,
-// consistency heatmap, estimated-1RM trends, muscle balance, and personal
-// records for your top lifts, plus the recent-activity view from before.
+// Strength history from synced Hevy data: one card per main lift (best set,
+// best estimated 1RM and its trend), recent workouts, how consistently you
+// train, and where the working sets went. The plan itself lives on /program.
+
+const RECENT_WORKOUTS = 10;
 
 type PhotoManifestEntry = { matched: boolean; sourceName?: string };
 
@@ -77,15 +78,13 @@ export default async function LiftsPage() {
     );
   }
 
-  const [allWorkouts, recentWorkouts, routines, folders, templates] = await Promise.all([
+  const [allWorkouts, recentWorkouts, templates] = await Promise.all([
     db.hevyWorkout.findMany({ where: { athleteId: athlete.id } }),
     db.hevyWorkout.findMany({
       where: { athleteId: athlete.id },
       orderBy: { startTime: "desc" },
-      take: 20,
+      take: RECENT_WORKOUTS,
     }),
-    db.hevyRoutine.findMany({ where: { athleteId: athlete.id }, orderBy: { title: "asc" } }),
-    db.hevyRoutineFolder.findMany({ where: { athleteId: athlete.id }, orderBy: { hevyIndex: "asc" } }),
     db.hevyExerciseTemplate.findMany({ where: { athleteId: athlete.id } }),
   ]);
 
@@ -105,165 +104,61 @@ export default async function LiftsPage() {
 
   const manifest = loadPhotoManifest();
   const stats = liftStatTiles(allWorkouts);
-  const hero = heaviestLiftEver(allWorkouts, templates);
-  const heroPhoto = hero ? photoFor(manifest, hero.exerciseTemplateId) : null;
   const heatmapDays = consistencyHeatmap(allWorkouts, 52);
   const mainLifts = topLifts(allWorkouts, templates, 6);
   const muscleGroups = muscleBalance(allWorkouts, templates, 8);
 
-  const routinesByFolder = new Map<string | null, typeof routines>();
-  for (const routine of routines) {
-    routinesByFolder.set(routine.folderId, [...(routinesByFolder.get(routine.folderId) ?? []), routine]);
-  }
-  const unfiledRoutines = routinesByFolder.get(null) ?? [];
-
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-      {/* Hero */}
-      <div className="gradient-accent relative overflow-hidden rounded-3xl p-6 text-accent-foreground shadow-card sm:p-8">
-        {heroPhoto ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={heroPhoto.frame0}
-              alt=""
-              aria-hidden
-              className="exercise-photo-frame-a absolute inset-0 h-full w-full object-cover opacity-30"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={heroPhoto.frame1}
-              alt=""
-              aria-hidden
-              className="exercise-photo-frame-b absolute inset-0 h-full w-full object-cover opacity-30"
-            />
-          </>
-        ) : null}
-        <div className="relative">
-          <p className="text-sm font-semibold uppercase tracking-wide opacity-80">
-            {athlete.displayName ?? "Lifter"} · Lifts
-          </p>
-          {hero ? (
-            <>
-              <p className="mt-3 text-5xl font-extrabold tracking-tight tabular-nums sm:text-6xl">
-                {kgToLb(hero.weightKg).toFixed(2)}<span className="text-2xl">lb</span>
-              </p>
-              <p className="mt-1 text-sm opacity-90">
-                {hero.title} · {hero.reps} rep{hero.reps === 1 ? "" : "s"} · heaviest lift on record ·{" "}
-                {formatDate(hero.date)}
-              </p>
-            </>
-          ) : (
-            <p className="mt-3 text-lg font-semibold">Keep logging to build up your stats.</p>
-          )}
-        </div>
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="font-display text-3xl font-semibold italic tracking-tight">Lifts</h1>
+        <p className="font-mono text-xs tabular-nums text-muted">
+          {stats.workoutsLast30Days} in the last 30 days · {stats.workoutsThisYear} this year
+        </p>
       </div>
 
-      {/* Workout history first, then the aggregate stats */}
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
-        <section>
-          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-muted">
-            <Zap className="h-4 w-4" /> Recent Workouts
-          </h2>
-          <ul className="mt-3 flex flex-col gap-2">
-            {recentWorkouts.map((workout) => (
-              <li key={workout.id}>
-                <HevyWorkoutListItem workout={workout} />
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-muted">
-            <Folder className="h-4 w-4" /> Routines
-          </h2>
-          <div className="mt-3 flex flex-col gap-4">
-            {folders.map((folder) => {
-              const folderRoutines = routinesByFolder.get(folder.id) ?? [];
-              if (folderRoutines.length === 0) return null;
-              return (
-                <div key={folder.id} className="rounded-2xl border border-line bg-surface p-4 shadow-card">
-                  <p className="text-xs font-semibold text-muted">{folder.title}</p>
-                  <ul className="mt-2 flex flex-col gap-1.5">
-                    {folderRoutines.map((r) => (
-                      <li key={r.id} className="text-sm font-medium">
-                        {r.title}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-
-            {unfiledRoutines.length > 0 ? (
-              <div className="rounded-2xl border border-line bg-surface p-4 shadow-card">
-                <p className="text-xs font-semibold text-muted">Unfiled</p>
-                <ul className="mt-2 flex flex-col gap-1.5">
-                  {unfiledRoutines.map((r) => (
-                    <li key={r.id} className="text-sm font-medium">
-                      {r.title}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-
-            {routines.length === 0 ? <p className="text-sm text-muted">No routines synced yet.</p> : null}
-          </div>
-        </section>
-      </div>
-
-      {/* Stat tiles */}
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {[
-          { label: "Total workouts", value: stats.totalWorkouts, icon: Dumbbell },
-          { label: "This year", value: stats.workoutsThisYear, icon: Zap },
-          { label: "Last 30 days", value: stats.workoutsLast30Days, icon: Flame },
-          { label: "Total hours", value: stats.totalHours.toFixed(2), icon: Timer },
-          { label: "Volume (lb)", value: kgToLb(stats.totalVolumeKg).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), icon: Scale },
-        ].map((tile) => (
-          <div key={tile.label} className="rounded-2xl border border-line bg-surface p-4 shadow-card">
-            <tile.icon className="h-4 w-4 text-muted" strokeWidth={2.5} />
-            <p className="mt-2 text-2xl font-extrabold tracking-tight tabular-nums">{tile.value}</p>
-            <p className="text-xs text-muted">{tile.label}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Consistency heatmap */}
-      <section className="mt-8 rounded-2xl border border-line bg-surface p-5 shadow-card">
-        <h2 className="text-sm font-semibold text-muted">Consistency</h2>
-        <p className="mt-1 text-xs text-muted">Last 52 weeks, shaded by minutes trained.</p>
-        <div className="mt-4">
-          <HevyHeatmap days={heatmapDays} />
-        </div>
-      </section>
-
-      {/* 1RM trends */}
+      {/* Main lifts: best set, best estimated 1RM, and the trend, in one card each */}
       {mainLifts.length > 0 ? (
-        <section className="mt-8">
-          <h2 className="text-sm font-semibold text-muted">Estimated 1RM Trend</h2>
+        <section aria-labelledby="main-lifts" className="mt-6">
+          <h2 id="main-lifts" className="text-sm font-semibold text-muted">
+            Main lifts
+          </h2>
           <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {mainLifts.map((lift) => {
+              const pr = personalRecord(allWorkouts, lift.exerciseTemplateId, lift.title);
               const series = oneRepMaxSeries(allWorkouts, lift.exerciseTemplateId).map((p) => ({
                 date: formatDate(p.date),
                 oneRm: Math.round(kgToLb(p.oneRm) * 100) / 100,
               }));
               return (
                 <div key={lift.exerciseTemplateId} className="rounded-2xl border border-line bg-surface p-4 shadow-card">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-3">
                     <HevyExercisePhoto
                       title={lift.title}
                       photo={photoFor(manifest, lift.exerciseTemplateId)}
-                      className="h-10 w-10 shrink-0"
+                      className="h-12 w-12 shrink-0"
                     />
-                    <p className="truncate text-sm font-semibold">{lift.title}</p>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">{lift.title}</p>
+                      <p className="font-mono text-xs tabular-nums text-muted">
+                        {pr.heaviestSet
+                          ? `Best set ${kgToLb(pr.heaviestSet.weightKg).toFixed(2)} × ${pr.heaviestSet.reps}`
+                          : "No sets yet"}
+                      </p>
+                    </div>
+                    {pr.bestOneRm ? (
+                      <div className="ml-auto shrink-0 text-right">
+                        <p className="font-mono text-lg font-bold tabular-nums leading-none">
+                          {kgToLb(pr.bestOneRm.oneRm).toFixed(2)}
+                        </p>
+                        <p className="mt-1 text-[11px] text-muted">e1RM lb</p>
+                      </div>
+                    ) : null}
                   </div>
                   {series.length >= 2 ? (
                     <HevyOneRmChart points={series} />
                   ) : (
-                    <p className="mt-4 text-center text-xs text-muted">Not enough data points yet.</p>
+                    <p className="mt-4 text-center text-xs text-muted">Log it a few more times to see a trend.</p>
                   )}
                 </div>
               );
@@ -272,51 +167,41 @@ export default async function LiftsPage() {
         </section>
       ) : null}
 
-      {/* Muscle balance */}
-      {muscleGroups.length > 0 ? (
-        <section className="mt-8 rounded-2xl border border-line bg-surface p-5 shadow-card">
-          <h2 className="text-sm font-semibold text-muted">Muscle Balance</h2>
-          <p className="mt-1 text-xs text-muted">Working sets by primary muscle group, last 8 weeks.</p>
-          <div className="mt-4">
-            <HevyMuscleBars data={muscleGroups} />
-          </div>
-        </section>
-      ) : null}
+      {/* Recent workouts */}
+      <section aria-labelledby="recent-workouts" className="mt-8">
+        <h2 id="recent-workouts" className="text-sm font-semibold text-muted">
+          Recent workouts
+        </h2>
+        <ul className="mt-3 flex flex-col gap-2">
+          {recentWorkouts.map((workout) => (
+            <li key={workout.id}>
+              <HevyWorkoutListItem workout={workout} />
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      {/* Personal records */}
-      {mainLifts.length > 0 ? (
-        <section className="mt-8">
-          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-muted">
-            <Trophy className="h-4 w-4" /> Personal Records
-          </h2>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {mainLifts.map((lift) => {
-              const pr = personalRecord(allWorkouts, lift.exerciseTemplateId, lift.title);
-              return (
-                <div
-                  key={lift.exerciseTemplateId}
-                  className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card"
-                >
-                  <HevyExercisePhoto
-                    title={lift.title}
-                    photo={photoFor(manifest, lift.exerciseTemplateId)}
-                    className="h-14 w-14 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{lift.title}</p>
-                    <p className="mt-0.5 tabular-nums text-lg font-extrabold tracking-tight">
-                      {pr.heaviestSet ? `${kgToLb(pr.heaviestSet.weightKg).toFixed(2)}lb × ${pr.heaviestSet.reps}` : "—"}
-                    </p>
-                    <p className="text-xs text-muted">
-                      {pr.bestOneRm ? `Est. 1RM ${kgToLb(pr.bestOneRm.oneRm).toFixed(2)}lb` : "No estimate yet"}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
+      <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Consistency heatmap */}
+        <section className="min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-card">
+          <h2 className="text-sm font-semibold text-muted">Consistency</h2>
+          <p className="mt-1 text-xs text-muted">Last 52 weeks, shaded by minutes trained.</p>
+          <div className="mt-4 overflow-x-auto">
+            <HevyHeatmap days={heatmapDays} />
           </div>
         </section>
-      ) : null}
+
+        {/* Muscle balance */}
+        {muscleGroups.length > 0 ? (
+          <section className="min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-card">
+            <h2 className="text-sm font-semibold text-muted">Working sets by muscle</h2>
+            <p className="mt-1 text-xs text-muted">Last 8 weeks.</p>
+            <div className="mt-4">
+              <HevyMuscleBars data={muscleGroups} />
+            </div>
+          </section>
+        ) : null}
+      </div>
 
       <p className="mt-8 text-center text-xs text-muted">
         {hevyAccount.lastSyncedAt ? `Last synced ${formatDateTime(hevyAccount.lastSyncedAt)}` : null}

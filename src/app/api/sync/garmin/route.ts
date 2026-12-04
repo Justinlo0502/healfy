@@ -28,7 +28,6 @@ async function handleSync(req: NextRequest) {
 
   let synced = 0;
   let dailyMetricsSynced = 0;
-  let workoutsSynced = 0;
   let activitiesSynced = 0;
   const errors: string[] = [];
 
@@ -37,7 +36,6 @@ async function handleSync(req: NextRequest) {
       const result = await syncGarminForAthlete(account.athleteId);
       synced++;
       dailyMetricsSynced += result.dailyMetricsSynced;
-      workoutsSynced += result.workoutsSynced;
       activitiesSynced += result.activitiesSynced;
     } catch (err) {
       console.error(`Garmin sync failed for athlete ${account.athleteId}:`, err);
@@ -45,7 +43,7 @@ async function handleSync(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ synced, dailyMetricsSynced, workoutsSynced, activitiesSynced, errors });
+  return NextResponse.json({ synced, dailyMetricsSynced, activitiesSynced, errors });
 }
 
 // Vercel Cron sends GET and auto-attaches `Authorization: Bearer $CRON_SECRET`;

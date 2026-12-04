@@ -6,9 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
   CheckCircle2,
-  ClipboardList,
   Dumbbell,
-  Flame,
   LayoutDashboard,
   List,
   LogOut,
@@ -17,20 +15,16 @@ import {
   Scale,
   Settings,
   Target,
-  TrendingUp,
   XCircle,
 } from "lucide-react";
 
 const LINKS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/activities", label: "Activities", icon: List },
-  { href: "/dashboard/trends", label: "Trends", icon: TrendingUp },
-  { href: "/dashboard/planned", label: "Planned", icon: ClipboardList },
+  { href: "/dashboard", label: "Today", icon: LayoutDashboard },
   { href: "/dashboard/program", label: "Program", icon: CalendarDays },
-  { href: "/dashboard/lifts", label: "Lifts", icon: Dumbbell },
   { href: "/dashboard/progress", label: "Progress", icon: Target },
+  { href: "/dashboard/lifts", label: "Lifts", icon: Dumbbell },
+  { href: "/dashboard/activities", label: "Activities", icon: List },
   { href: "/dashboard/body", label: "Body", icon: Scale },
-  { href: "/dashboard/coach", label: "Coach", icon: Flame },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
@@ -85,7 +79,7 @@ export default function NavBar() {
       <nav className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 xl:max-w-6xl xl:flex-nowrap">
         <div className="contents xl:flex xl:min-w-0 xl:items-center xl:gap-8">
           <span className="flex shrink-0 items-center gap-2 font-display text-lg font-semibold italic tracking-tight text-accent2">
-            <Mountain className="h-5 w-5 text-accent" strokeWidth={2.5} />
+            <Mountain className="h-5 w-5 text-accent" strokeWidth={2.5} aria-hidden />
             Healfy
           </span>
           <ul className="order-last -mx-1 flex w-full items-center gap-1 overflow-x-auto px-1 text-sm [scrollbar-width:none] xl:order-none xl:mx-0 xl:w-auto xl:px-0">
@@ -99,13 +93,14 @@ export default function NavBar() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-medium transition-colors ${
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
                       active
                         ? "trail-marker bg-accent2/10 text-accent2"
                         : "text-muted hover:bg-surface-2 hover:text-foreground"
                     }`}
                   >
-                    <Icon className="h-4 w-4 xl:hidden" strokeWidth={2.5} />
+                    <Icon className="h-4 w-4 xl:hidden" strokeWidth={2.5} aria-hidden />
                     {link.label}
                   </Link>
                 </li>
@@ -118,6 +113,7 @@ export default function NavBar() {
             onClick={handleSync}
             disabled={syncing}
             title="Sync Strava, Garmin, Hevy & Renpho"
+            aria-live="polite"
             className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-accent-foreground shadow-card transition-opacity hover:opacity-90 disabled:opacity-60"
           >
             {syncResult === "ok" ? (

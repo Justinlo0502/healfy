@@ -14,7 +14,6 @@ import { explainActivity } from "@/lib/narrative";
 import HrZoneBar from "@/components/HrZoneBar";
 import ActivityChart from "./ActivityChart";
 import ElevationChart from "./ElevationChart";
-import ActivityChat from "./ActivityChat";
 import { ArrowLeft, CloudSun, Mountain, Sparkles } from "lucide-react";
 
 export default async function RunDetailPage({
@@ -60,8 +59,8 @@ export default async function RunDetailPage({
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
-      <Link href="/dashboard" className="flex items-center gap-1 text-sm font-medium text-accent2 hover:underline">
-        <ArrowLeft className="h-4 w-4" /> Dashboard
+      <Link href="/dashboard/activities" className="flex items-center gap-1 text-sm font-medium text-accent2 hover:underline">
+        <ArrowLeft className="h-4 w-4" aria-hidden /> Activities
       </Link>
 
       <h1 className="mt-3 text-2xl font-bold tracking-tight">{activity.name}</h1>
@@ -135,10 +134,8 @@ export default async function RunDetailPage({
             {activity.hrDriftPct.toFixed(2)}% decoupling
           </p>
           <p className="mt-2 text-sm text-muted">
-            This compares your speed-per-heartbeat in the first half of the run against the
-            second half. A positive number means your heart rate climbed relative to pace as
-            the run went on — a sign of fatigue, heat, or dehydration. Values under ~5% are
-            generally considered well-controlled aerobic effort.
+            How much heart rate rose against pace from the first half to the second. Under 5% is
+            a well-controlled aerobic run.
           </p>
         </section>
       ) : null}
@@ -182,11 +179,6 @@ export default async function RunDetailPage({
           </table>
         </section>
       ) : null}
-
-      <section className="mt-6">
-        <h2 className="mb-3 text-sm font-semibold text-muted">Ask About This Run</h2>
-        <ActivityChat activityId={activity.id} />
-      </section>
     </main>
   );
 }

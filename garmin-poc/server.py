@@ -1,7 +1,7 @@
 """
 Local-dev-only sidecar for Healfy. Wraps python-garminconnect to serve ALL
-Garmin data used by the app (daily readiness metrics + planned workouts,
-including real scheduled dates), for a richer local-dev experience than the
+Garmin data used by the app (daily readiness metrics and completed
+activities), for a richer local-dev experience than the
 npm `garmin-connect` package supports.
 
 Not deployed anywhere — Healfy calls this over localhost only when
@@ -14,7 +14,6 @@ Usage:
 """
 import os
 from contextlib import asynccontextmanager
-from datetime import date as date_cls
 from typing import Any, Optional
 
 from dotenv import load_dotenv
@@ -126,76 +125,6 @@ def daily_metrics(date: str = Query(..., description="YYYY-MM-DD")):
         "hrvMs": hrv_ms,
         "restingHR": extract_resting_hr(date),
     }
-
-
-# --- Workouts (with real scheduled dates, unlike garmin-connect) ------------
-
-def month_add(year: int, month: int, delta: int) -> tuple[int, int]:
-    idx = (year * 12 + (month - 1)) + delta
-    return idx // 12, idx % 12 + 1
-
-
-def build_schedule_map() -> dict[str, str]:
-    """workoutId -> scheduled date (YYYY-MM-DD), scanning prev/current/next
-    month so items near a month boundary aren't missed."""
-    today = date_cls.today()
-    schedule: dict[str, str] = {}
-    for delta in (-1, 0, 1):
-        year, month = month_add(today.year, today.month, delta)
-        try:
-            sched = client.get_scheduled_workouts(year, month)
-        except Exception:
-            continue
-        for item in (sched or {}).get("calendarItems", []):
-            wid = item.get("workoutId")
-            d = item.get("date")
-            if wid is not None and isinstance(d, str):
-                schedule[str(wid)] = d
-    return schedule
-
-
-@app.get("/workouts")
-def workouts(limit: int = 50) -> list[dict[str, Any]]:
-    if client is None:
-        raise HTTPException(status_code=503, detail="Garmin client not ready")
-
-    try:
-        summaries = client.get_workouts(0, limit)
-    except Exception:
-        return []
-
-    schedule_map = build_schedule_map()
-    results: list[dict[str, Any]] = []
-
-    for w in summaries:
-        wid = w.get("workoutId")
-        if wid is None:
-            continue
-        garmin_workout_id = str(wid)
-
-        try:
-            detail = client.get_workout_by_id(wid)
-        except Exception:
-            detail = w  # fall back to the summary if the detail fetch fails
-
-        scheduled_date = (
-            schedule_map.get(garmin_workout_id)
-            or detail.get("updatedDate")
-            or detail.get("createdDate")
-        )
-        if not scheduled_date:
-            continue  # no date at all to store; skip rather than guess
-
-        results.append(
-            {
-                "garminWorkoutId": garmin_workout_id,
-                "name": detail.get("workoutName") or "Garmin workout",
-                "scheduledDate": scheduled_date,
-                "structure": detail,
-            }
-        )
-
-    return results
 
 
 # --- Completed activities (pace/HR/streams) ---------------------------------

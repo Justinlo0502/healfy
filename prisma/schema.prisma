@@ -33,8 +33,6 @@ model Athlete {
   renphoAccount   RenphoAccount?
   activities      Activity[]
   dailyMetrics    DailyMetric[]
-  plannedWorkouts PlannedWorkout[]
-  chatMessages    ChatMessage[]
 
   hevyRoutineFolders    HevyRoutineFolder[]
   hevyRoutines          HevyRoutine[]
@@ -116,8 +114,6 @@ model Activity {
   aerobicEfficiency Float? // meters per beat-minute on the run
   hrDriftPct        Float?
 
-  plannedWorkout PlannedWorkout?
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -141,37 +137,6 @@ model DailyMetric {
   createdAt DateTime @default(now())
 
   @@unique([athleteId, date])
-}
-
-// A structured workout target (e.g. from Runna, delivered to the watch via
-// Garmin) — target pace/HR per interval — matched against the Activity that
-// fulfilled it so we can show plan vs. actual.
-model PlannedWorkout {
-  id        String  @id @default(cuid())
-  athleteId String
-  athlete   Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
-
-  garminWorkoutId String   @unique
-  name            String
-  scheduledDate   DateTime
-  structure       Json // ordered list of steps: {label, targetType, targetLow, targetHigh, durationSec|distanceMeters}
-
-  activityId String?   @unique
-  activity   Activity? @relation(fields: [activityId], references: [id])
-
-  createdAt DateTime @default(now())
-}
-
-model ChatMessage {
-  id        String  @id @default(cuid())
-  athleteId String
-  athlete   Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
-
-  role      String // user | assistant
-  content   String
-  createdAt DateTime @default(now())
-
-  @@index([athleteId, createdAt])
 }
 
 // Hevy (strength training) integration. Unlike Strava/Garmin, auth is a

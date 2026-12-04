@@ -1,90 +1,11 @@
-// Tool definitions + server-side implementations for the AI coach chat
-// (src/app/api/chat/route.ts). Every function here takes an athleteId
-// resolved server-side from the session — the model never supplies one —
-// so a tool call can only ever touch the logged-in athlete's own data.
+// Server-side data tools for the Healfy MCP server (mcp-server/index.ts).
+// Every function takes an athleteId resolved server-side — the client never
+// supplies one — so a tool call can only touch that athlete's own data.
 
-import type Anthropic from "@anthropic-ai/sdk";
 import { db } from "@/lib/db";
 import { acwr, hrZoneBoundaries, timeInHrZones, type StreamData } from "@/lib/insights";
 
 const DEFAULT_LTHR = 160;
-
-// ---------------------------------------------------------------------
-// Tool schemas (Anthropic Messages API tool-use format)
-// ---------------------------------------------------------------------
-
-export const CHAT_TOOLS: Anthropic.Tool[] = [
-  {
-    name: "get_recent_activities",
-    description:
-      "Get the athlete's most recent training activities (runs, rides, etc.), most recent first. Use this for questions about what workouts were done recently, or to get an overview of recent training. Returns id, name, type, startTime, distanceMeters, movingTimeSec, avgHR, avgPaceSecPerKm, trainingLoad, aerobicEfficiency, and hrDriftPct for each activity.",
-    input_schema: {
-      type: "object",
-      properties: {
-        limit: {
-          type: "number",
-          description: "Maximum number of activities to return. Defaults to 10.",
-        },
-        days: {
-          type: "number",
-          description: "Only include activities from the last N days. Omit for no date filter.",
-        },
-      },
-    },
-  },
-  {
-    name: "get_activity_detail",
-    description:
-      "Get full detail for one specific activity, including a breakdown of time spent in each heart-rate zone (1-5). Use this when the athlete asks about a specific run/ride (by name, date, or id) or wants zone-by-zone analysis of one workout. Get the activityId from get_recent_activities first if you don't already have it.",
-    input_schema: {
-      type: "object",
-      properties: {
-        activityId: {
-          type: "string",
-          description: "The activity's id, as returned by get_recent_activities.",
-        },
-      },
-      required: ["activityId"],
-    },
-  },
-  {
-    name: "get_training_load_status",
-    description:
-      "Get the athlete's current acute:chronic workload ratio (ACWR) — 7-day average training load vs. 28-day average — plus a plain-English read of whether training load looks like a healthy range, undertraining, or overtraining/elevated injury risk. Use this to answer 'am I overtraining', 'is my training load ok', 'how's my load trending', or similar questions.",
-    input_schema: {
-      type: "object",
-      properties: {},
-    },
-  },
-  {
-    name: "get_recovery_status",
-    description:
-      "Get the athlete's recent recovery/readiness signals from their Garmin watch: Body Battery, HRV status, sleep score, and training readiness. Use this for questions about recovery, sleep, HRV, or readiness to train. If Garmin isn't connected there will be no rows returned — say so plainly rather than inventing numbers.",
-    input_schema: {
-      type: "object",
-      properties: {
-        days: {
-          type: "number",
-          description: "How many days of recent metrics to return. Defaults to 14.",
-        },
-      },
-    },
-  },
-  {
-    name: "compare_planned_vs_actual",
-    description:
-      "Compare the athlete's planned/structured workouts (from their training plan) against what they actually did, for recent and upcoming workouts. Use this for questions like 'did I hit my paces this week' or 'was yesterday's run actually easy'. Clearly flags planned workouts that have no matching completed activity yet.",
-    input_schema: {
-      type: "object",
-      properties: {
-        days: {
-          type: "number",
-          description: "How many days back to look for planned workouts. Defaults to 14.",
-        },
-      },
-    },
-  },
-];
 
 // ---------------------------------------------------------------------
 // Implementations
@@ -239,49 +160,6 @@ async function getRecoveryStatus(athleteId: string, args: { days?: number }) {
   return { connected: true, count: metrics.length, metrics };
 }
 
-async function comparePlannedVsActual(athleteId: string, args: { days?: number }) {
-  const days = typeof args.days === "number" && args.days > 0 ? Math.min(args.days, 90) : 14;
-
-  const planned = await db.plannedWorkout.findMany({
-    where: { athleteId, scheduledDate: { gte: daysAgo(days) } },
-    orderBy: { scheduledDate: "desc" },
-    include: { activity: true },
-  });
-
-  const comparisons = planned.map((p) => ({
-    plannedWorkoutName: p.name,
-    scheduledDate: p.scheduledDate,
-    plannedStructure: p.structure,
-    hasMatchingActivity: p.activity != null,
-    actual: p.activity
-      ? {
-          id: p.activity.id,
-          name: p.activity.name,
-          type: p.activity.type,
-          startTime: p.activity.startTime,
-          distanceMeters: p.activity.distanceMeters,
-          movingTimeSec: p.activity.movingTimeSec,
-          avgHR: p.activity.avgHR,
-          avgPaceSecPerKm: p.activity.avgPaceSecPerKm,
-          trainingLoad: p.activity.trainingLoad,
-          hrDriftPct: p.activity.hrDriftPct,
-        }
-      : null,
-  }));
-
-  const missingCount = comparisons.filter((c) => !c.hasMatchingActivity).length;
-
-  return {
-    count: comparisons.length,
-    missingActivityCount: missingCount,
-    note:
-      missingCount > 0
-        ? `${missingCount} of ${comparisons.length} planned workout(s) in this window have no matching completed activity yet — treat those as not-yet-done, not skipped or failed, unless the scheduled date is clearly in the past.`
-        : "Every planned workout in this window has a matching completed activity.",
-    comparisons,
-  };
-}
-
 // ---------------------------------------------------------------------
 // Dispatcher
 // ---------------------------------------------------------------------
@@ -302,8 +180,6 @@ export async function executeTool(
       return getTrainingLoadStatus(athleteId);
     case "get_recovery_status":
       return getRecoveryStatus(athleteId, args as { days?: number });
-    case "compare_planned_vs_actual":
-      return comparePlannedVsActual(athleteId, args as { days?: number });
     default:
       return { error: `Unknown tool: ${name}` };
   }
