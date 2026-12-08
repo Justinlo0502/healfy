@@ -35,7 +35,8 @@ const isTest = (w: number) => w === TEST_WEEK || w === DEC5_WEEK;
  * Shoulder tweak on Dec 5 (bench 3RM day): pain on the outside of the shoulder when the hand slides across the body
  * toward the armpit, most likely an irritated rotator cuff tendon / bursa. Week 4 is a recovery week: pressing drops
  * about 20%, elbows tucked, no AMRAPs, no overhead pressing, lateral raises or pec fly, weighted pull-ups at bodyweight.
- * Weeks 4–6 add rotator cuff rehab at the start of every gym day, and weeks 5–6 ramp the pressing back up.
+ * On Dec 8, with the shoulder still sore, week 4 became a full deload: Wednesday's paused bench is skipped, everything
+ * else is lighter with fewer sets. Weeks 4–6 add rotator cuff rehab at the start of every gym day, and weeks 5–6 ramp the pressing back up.
  * Rule for all three weeks: shoulder pain over 3/10 on a set ends that exercise.
  */
 export const SHOULDER_WEEK = 4;
@@ -124,8 +125,8 @@ const pullUpRamp = (): RampSet[] => [{ weightLb: 0, reps: 5 }];
 const fixed = (p: Prescription) => () => p;
 
 
-/** Test week: accessories drop to 2 sets at the same load. */
-const acc = (week: number, sets = 3) => (week === TEST_WEEK ? 2 : sets);
+/** Test week and the week 4 deload: accessories drop to 2 sets at the same load. */
+const acc = (week: number, sets = 3) => (week === TEST_WEEK || week === SHOULDER_WEEK ? 2 : sets);
 
 // ---------------------------------------------------------------------------
 // Ladders: [sets, reps, lb] per week, weeks 1–7. Week 7 is the test week.
@@ -136,27 +137,27 @@ const acc = (week: number, sets = 3) => (week === TEST_WEEK ? 2 : sets);
 type Step = [number, number, number];
 
 /** Weeks 4–6 on every bench ladder are the Dec 5 shoulder ramp: about 80%, 90%, then back to the last logged load. */
-/** Monday bench volume: 4 × 8 with one rule, +5 lb after a week where every set hit 8, otherwise repeat. Logged 155 × 8 × 4 (Nov 16), 160 × 8 × 5 (Nov 23) and 170 × 8 × 4 (Nov 30, every rep, e1RM 215). Weeks 4–6 are the shoulder ramp (135, 155, 170). */
-const BENCH_VOLUME: Step[] = [[4, 8, 150], [5, 8, 155], [4, 8, 165], [4, 8, 135], [4, 8, 155], [4, 8, 170], [3, 5, 135]];
+/** Monday bench volume: 4 × 8 with one rule, +5 lb after a week where every set hit 8, otherwise repeat. Logged 155 × 8 × 4 (Nov 16), 160 × 8 × 5 (Nov 23) and 170 × 8 × 4 (Nov 30, every rep, e1RM 215). Week 4 became a deload (95 × 8 logged Dec 7 with the shoulder still sore), so weeks 5–6 ramp 135, then 155. */
+const BENCH_VOLUME: Step[] = [[4, 8, 150], [5, 8, 155], [4, 8, 165], [4, 8, 95], [4, 8, 135], [4, 8, 155], [3, 5, 135]];
 /** Wednesday paused bench 4 × 5. Logged 165 × 5, 5, 5, 4 (Nov 18) and 170 × 5 × 4 (Nov 25, all sets), so it climbs 5 lb from 170. */
-const PAUSED_BENCH: Step[] = [[4, 5, 165], [4, 5, 170], [4, 5, 175], [3, 5, 135], [4, 5, 155], [4, 5, 170], [3, 5, 145]];
+const PAUSED_BENCH: Step[] = [[4, 5, 165], [4, 5, 170], [4, 5, 175], [3, 5, 135], [4, 5, 135], [4, 5, 155], [3, 5, 145]];
 /** Friday bench heavy 5 × 5+ (last set AMRAP). Logged 185 × 4 × 5 on Nov 20, 10 lb over the plan but a rep short on every set, so 185 repeats. */
-const BENCH_HEAVY: Step[] = [[5, 5, 175], [5, 5, 185], [5, 5, 190], [3, 5, 155], [5, 5, 180], [5, 5, 195], [3, 3, 155]];
+const BENCH_HEAVY: Step[] = [[5, 5, 175], [5, 5, 185], [5, 5, 190], [3, 8, 105], [5, 5, 155], [5, 5, 175], [3, 3, 155]];
 /** Wednesday squat 5 × 5, the only squat day. Logged 225 × 5, 5 on Nov 25 (25 lb over the plan, 2 of 5 sets), so 225 repeats as a full 5 × 5 before it climbs. */
-const SQUAT: Step[] = [[5, 5, 200], [5, 5, 200], [5, 5, 225], [5, 5, 230], [5, 5, 235], [5, 5, 240], [3, 5, 185]];
+const SQUAT: Step[] = [[5, 5, 200], [5, 5, 200], [5, 5, 225], [3, 5, 185], [5, 5, 235], [5, 5, 240], [3, 5, 185]];
 /** Monday deadlift 3 × 8 (GZCLP T2). Logged 225 × 8, 8, 8 on Nov 16; not logged on Nov 23 or Nov 30, so 230 repeats in week 4. */
 const DEADLIFT_VOLUME: Step[] = [[3, 8, 225], [3, 8, 230], [3, 8, 230], [3, 8, 230], [3, 8, 235], [3, 8, 240], [2, 5, 205]];
 /** Friday deadlift 5 × 3+ (GZCLP T1). Skipped Nov 20; 255 × 5, 5 on Nov 27 was only 2 of 5 sets, so 255 repeats in week 3. Before that: 275 × 3, 2, 2 (Nov 6), which missed reps. */
-const DEADLIFT_HEAVY: Step[] = [[5, 3, 255], [5, 3, 255], [5, 3, 255], [5, 3, 255], [5, 3, 265], [5, 3, 270], [3, 3, 225]];
+const DEADLIFT_HEAVY: Step[] = [[5, 3, 255], [5, 3, 255], [5, 3, 255], [3, 3, 225], [5, 3, 265], [5, 3, 270], [3, 3, 225]];
 /** Sunday weighted pull-up, added lb. Logged +65 × 3, 3, 2 then +62.5 × 3, 3 (Nov 22) and +62.5 × 4 × 5 (Nov 29). Double progression in a 4–5 rep range: one step a week, reps then load. 5 × 4 at 62.5, then 5 × 5 at 62.5, then +2.5 lb and back to 5 × 4 at 65, then 5 × 5 at 65. The load only moves 2.5 lb every second week, and only if every set hit the top. */
-const PULLUP_HEAVY: Step[] = [[5, 3, 65], [5, 3, 65], [5, 4, 62.5], [4, 5, 0], [5, 4, 45], [5, 4, 62.5], [3, 3, 45]];
+const PULLUP_HEAVY: Step[] = [[5, 3, 65], [5, 3, 65], [5, 4, 62.5], [3, 5, 0], [5, 4, 45], [5, 4, 62.5], [3, 3, 45]];
 
 /** Friday bodyweight pull-ups, weeks 1–6: one max set, then sets of `size` until the rep total is reached. */
 const PULLUP_VOLUME: { total: number; size: number; sets: number }[] = [
   { total: 40, size: 6, sets: 6 },
   { total: 45, size: 6, sets: 7 },
   { total: 50, size: 7, sets: 7 },
-  { total: 35, size: 5, sets: 7 },
+  { total: 25, size: 5, sets: 5 },
   { total: 50, size: 7, sets: 7 },
   { total: 60, size: 7, sets: 8 },
 ];
@@ -340,9 +341,9 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         cue: (w) =>
           testWeekCue(w,
             w === 4
-              ? `Shoulder recovery week after the Dec 5 tweak: 135 × 8 × 4 (about 80% of your 170 × 8 on Nov 30), all reps smooth, no grinding. ${SHOULDER_PRESS_SETUP}`
+              ? `Deload week after the Dec 5 shoulder tweak: you did 95 × 8 on Dec 7 with the shoulder still a bit iffy. Slow 2 s lowering, 1 s pause on the chest. ${SHOULDER_PRESS_SETUP}`
             : w >= 5
-              ? `Ramping back after the Dec 5 shoulder tweak: 155 in week 5, then 170 (your Nov 30 load) in week 6, as long as the shoulder stays under 3/10. Only climb if the week before was pain-free. ${SHOULDER_PRESS_SETUP}`
+              ? `Ramping back after the Dec 5 shoulder tweak and the week 4 deload (95 × 8 on Dec 7): 135 in week 5, then 155 in week 6, as long as the shoulder stays under 3/10. Work up through 95 and 115 first. Only climb if the week before was pain-free. ${SHOULDER_PRESS_SETUP}`
             : w === 1
               ? "You did 150 × 8, 8, 8 on Nov 2. Fixed 4 × 8 all block, weight only moves when every set hits 8. Same setup every set: modest arch, shoulder blades pinned (your Nov 2 note says the shoulder slipped on the first set), touch and press. If a set drops to 6–7, repeat the week."
               : "You did 160 × 8 × 5 on Nov 23, then 170 × 8 × 4 on Nov 30 (e1RM 215, every rep there). It stays 4 × 8 all block: every set at 8 → +5 lb next week (175, then 180). If a set drops to 6–7, repeat the load. Shoulder blades pinned, modest arch."),
@@ -385,7 +386,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
     exercises: [
       ...SHOULDER_REHAB,
       {
-        name: "Paused Bench Press", hevyTitle: "Paused Bench Press (Barbell)", tier: "T2", restSeconds: 120,
+        name: "Paused Bench Press", hevyTitle: "Paused Bench Press (Barbell)", tier: "T2", restSeconds: 120, weeks: [1, 2, 3, 5, 6, 7],
         rx: (w) => ladderRx(PAUSED_BENCH, w),
         ramp: (w) => barRamp(PAUSED_BENCH[w - 1][2]),
         cue: (w) =>
@@ -393,7 +394,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
             w === 4
               ? `Shoulder recovery week: 3 × 5 at 135 with a still 1 s pause. The pause makes the bottom position the hardest, so keep it smooth and stop the set if the shoulder pinches. ${SHOULDER_PRESS_SETUP}`
             : w >= 5
-              ? `Ramping back after the Dec 5 shoulder tweak: 155 in week 5, 170 in week 6 (your Nov 25 load), only if the week before was pain-free. Still 1 s pause, no bounce. ${SHOULDER_PRESS_SETUP}`
+              ? `Back after the week 4 deload (skipped on Dec 9 for the shoulder): 135 in week 5, 155 in week 6, only if the week before was pain-free. Still 1 s pause, no bounce. ${SHOULDER_PRESS_SETUP}`
             : "Back on Wednesday at your request, since the 225 attempt on Nov 13 stalled near the end of the rep. Touch the chest, hold a still 1 s pause, then press: no bounce, same bar path every rep. You did 165 × 5, 5, 5, 4 on Nov 18, so 165 repeats until all 4 sets hit 5, then +5 lb. Stop if the elbow goes over 3/10."),
       },
       {
@@ -402,7 +403,8 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         ramp: (w) => barRamp(SQUAT[w - 1][2]),
         cue: (w) =>
           testWeekCue(w,
-            (SHOULDER_REHAB_WEEKS.includes(w) ? "Shoulder: take a wider grip on the bar so the sore shoulder isn't cranked back, or use the safety squat bar if the gym has one. Loads stay the same. " : "") +
+            (SHOULDER_REHAB_WEEKS.includes(w) ? "Shoulder: take a wider grip on the bar so the sore shoulder isn't cranked back, or use the safety squat bar if the gym has one. " : "") +
+            (w === SHOULDER_WEEK ? "Deload week: 3 × 5 at 185, easy and fast. Wednesday's bench was pushed back, so squat is the main lift today. " : "") +
             "The week's only squat day, so this is the main squat effort. No squat was logged on Nov 18 (barbell lunges 95 × 8 × 4 instead), so it starts at 200 as planned. Before that: 215 × 3, 3, 3, 3, 6 on Nov 2 and 185 × 8, 8, 8 on Nov 11. If you swapped because something hurt, tell me and I will rework the lower-body days. Brace into the belt before every rep, hit depth, drive up. Leave 1–2 in the tank since you paddle tonight. All 5 sets at 5 → +5 lb; a missed set repeats the load."),
       },
       {
@@ -504,9 +506,9 @@ export const PROGRAM_DAYS: ProgramDay[] = [
             ? "3RM test: do the pull-up AMRAP first if you can, then work up to the heaviest triple you can lock out. Bar, 135 × 5, 165 × 3, 180 × 1, then attempts at 195, 200 and 205, with 210 only if 205 moved fast. Stop at a true grind. No failed attempts. Your 185 × 5 estimates a triple near 195, and 170 × 8 at about RPE 8 (two reps left) near 205, so 205 is the target. Log every set."
             : testWeekCue(w,
             w === 4
-              ? `Shoulder recovery week: 3 × 5 at 155, no AMRAP. You hit 205 × 3 and 195 × 3, 3, 3, 5 on Dec 5 and tweaked the shoulder, so this week is about moving well, not testing. ${SHOULDER_PRESS_SETUP}`
+              ? `Deload week: 3 × 8 at 105, no AMRAP, and only if Monday's 95 felt fine; otherwise 95 again. Wednesday's bench was pushed back, so this is the week's second press. Stop at the first pinch. ${SHOULDER_PRESS_SETUP}`
             : w >= 5
-              ? `Ramping back after the Dec 5 shoulder tweak: 180 for 5 × 5+ in week 5, then 195 (your Dec 5 back-off load) in week 6. Last set AMRAP with 2 reps left, not 1, while the shoulder settles. Only climb if the week before was pain-free. ${SHOULDER_PRESS_SETUP}`
+              ? `Ramping back after the Dec 5 shoulder tweak and the week 4 deload: 155 for 5 × 5+ in week 5, then 175 in week 6. Last set AMRAP with 2 reps left, not 1, while the shoulder settles. Only climb if the week before was pain-free. ${SHOULDER_PRESS_SETUP}`
             : w === 1
               ? "Heavy day, now 5s instead of 3s for more volume. 175 is about 82% of the 210–215 you think your max is (225 was missed on Nov 13), and your last heavy sets were 185 × 3 × 5 on Nov 6. Last set AMRAP, 1 clean rep left. Every set at 5+ → +5 lb; AMRAP of 8+ → an extra +5. A missed set repeats the load."
               : "You did 185 × 4, 4, 4, 4, 4 on Nov 20, then 185 × 5 × 5 on Nov 27 (e1RM 216), every set at target, so +5 lb now. Last set AMRAP, 1 clean rep left. Every set at 5+ → +5 lb; AMRAP of 8+ → an extra +5. A missed set repeats the load. Feet planted, glutes on the bench."),
@@ -520,7 +522,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
             w === 1
               ? "GZCLP T1. You did 275 × 3, 2, 2 on Nov 6 (missed reps, e1RM 302) and 225 × 6, 7, 8 on Nov 13, so the ladder restarts at 255 and climbs 10, then 5 a week. Reset every rep: bar over mid-foot, lats tight, push the floor away. Last set AMRAP, 1 clean rep left. A set under 3 repeats the load."
               : w >= 4
-              ? "You did 255 × 5, 5 on Dec 5 after the bench test, two sets of 5 instead of 5 × 3. You're not sure whether bench or deadlift tweaked the shoulder, so 255 repeats in week 4 as a clean 5 × 3, then 265 and 270. Use straps if gripping the bar pulls on the shoulder, keep the lats tight without shrugging. Last set AMRAP, 1 clean rep left. If the shoulder goes over 3/10, stop."
+              ? "You did 255 × 5, 5 on Dec 5 after the bench test, two sets of 5 instead of 5 × 3. You're not sure whether bench or deadlift tweaked the shoulder, so week 4 is a deload at 225 for 3 × 3, then 265 and 270. Use straps if gripping the bar pulls on the shoulder, keep the lats tight without shrugging. Last set AMRAP, 1 clean rep left. If the shoulder goes over 3/10, stop."
               : "No heavy deadlift was logged on Nov 20, and you did 255 × 5, 5 on Nov 27 (e1RM 297, but only 2 of 5 sets), so 255 repeats in week 3. Last heavy sets: 275 × 3, 2, 2 on Nov 6, and 225 × 8, 8, 8 on Nov 16 (Monday volume). Reset every rep: bar over mid-foot, lats tight, push the floor away. Last set AMRAP, 1 clean rep left. Every set at 3+ → next step; a set under 3 repeats the load. If something hurt, tell me and I will change the plan."),
       },
       {
@@ -536,7 +538,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
             return "Pull-up AMRAP test: one all-out set after scapular pull-ups, before the bench 3RM if you can. Do it first, before anything else on the day. Dead hang at the bottom, chin over the bar, no kipping. Best recent sets: 18 (Nov 20) and 14 (Aug 5). Log the number. Best recent: 18 (Nov 20) and 17 (Nov 27), so aim for 17–19 and stop at the first rep you can't finish clean.";
           const v = PULLUP_VOLUME[w - 1];
           if (w === SHOULDER_WEEK)
-            return `Shoulder recovery week: no max set. Sets of ${v.size} to ${v.total} reps total, full dead hang, smooth reps. If hanging or pulling hurts the outside of the shoulder over 3/10, stop and do lat pulldowns at a weight that doesn't. You did 21 in the Dec 5 AMRAP test, a new best.`;
+            return `Deload week: no max set. Sets of ${v.size} to ${v.total} reps total, full dead hang, smooth reps. If hanging or pulling hurts the outside of the shoulder over 3/10, stop and do lat pulldowns at a weight that doesn't. You did 21 in the Dec 5 AMRAP test, a new best.`;
           return `Training for the AMRAP test (Armstrong / 7 Weeks to 50 style). Set 1 is a max set: dead hang, chin over the bar, stop when form breaks. Then sets of ${v.size} with 90 s rest (take a full 2 min after the max set) until you reach ${v.total} reps in total, max set included; log however many sets that takes. If a set falls short of ${v.size}, finish the total in smaller sets. You did 18, 8, 5, 4, 4, 3 on Nov 20 (42 reps) and 17, 6, 5, 5, 5, 3, 5 on Nov 27 (46 reps against 45).`;
         },
       },
@@ -566,7 +568,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         cue: (w) =>
           testWeekCue(w,
             w === 4
-              ? "Shoulder recovery week: bodyweight only, 4 × 5, smooth reps from a full dead hang. If the shoulder goes over 3/10, stop. You did +62.5 × 4 × 5 on Nov 29 and 21 bodyweight reps on Dec 5."
+              ? "Deload week: bodyweight only, 3 × 5, smooth reps from a full dead hang. If the shoulder goes over 3/10, stop. You did +62.5 × 4 × 5 on Nov 29 and 21 bodyweight reps on Dec 5."
             : w >= 5
               ? `Ramping back after the Dec 5 shoulder tweak: +45 × 4 in week 5, then +62.5 × 4 in week 6 (your Nov 29 load), only if the week before was pain-free. Then the normal 4–5 rep double progression resumes. Scapular pull-ups first.`
             : w === 1
@@ -604,7 +606,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         name: "Decline Sit-up + Press", hevyTitle: "Decline Crunch (Weighted)", tier: "CORE", restSeconds: 0, superset: "C",
         rx: (w) => ({ sets: acc(w), reps: 10, repsLabel: "10–12", weightLb: 45, loadLabel: "45 lb plate" }),
         cue: (w) => w === SHOULDER_WEEK
-          ? "Shoulder recovery week: hold the plate on the chest and skip the overhead press at the top. Sit up under control. Superset with the cable push-pull."
+          ? "Deload week: hold the plate on the chest and skip the overhead press at the top. Sit up under control. Superset with the cable push-pull."
           : "Superset with the cable push-pull. Hold the plate on the chest, sit up under control, then press it overhead at the top. You did 45 × 11, 11, 11 on Nov 22. Build to 12 at 45.",
       },
       {
