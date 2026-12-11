@@ -369,7 +369,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         ramp: (w) => dlRamp(DEADLIFT_VOLUME[w - 1][2]),
         cue: (w) =>
           testWeekCue(w,
-            "GZCLP's T2 deadlift: the second, lighter pull of the week (Friday is the heavy one). You did 225 × 8, 8, 8 on Nov 16, all three sets clean, and no deadlift was logged on Nov 23 or Nov 30 (hip thrust instead), so 230 repeats in week 4. Leave 2 reps in the tank, since you paddle tonight. Reset every rep: bar over mid-foot, lats tight, push the floor away. All 3 sets at 8 → +5 lb next week. If the back goes over 3/10, stop and tell me."),
+            "GZCLP's T2 deadlift: the second, lighter pull of the week (Friday is the heavy one). You did 225 × 8, 8, 8 on Nov 16, all three sets clean, and 230 × 8 × 3 is the week 4 plan; 235, then 240 after that. Keep it submaximal: you felt a head rush on heavy pulls on Dec 11, so breathe at the bottom of every rep, keep the neck neutral, and leave 2 reps in the tank, since you paddle tonight. Reset every rep: bar over mid-foot, lats tight, push the floor away. All 3 sets at 8 → +5 lb next week. If the back goes over 3/10, stop and tell me."),
       },
       {
         name: "Seated DB Shoulder Press", hevyTitle: "Shoulder Press (Dumbbell)", tier: "T2", restSeconds: 120,
