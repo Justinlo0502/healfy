@@ -369,7 +369,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         ramp: (w) => dlRamp(DEADLIFT_VOLUME[w - 1][2]),
         cue: (w) =>
           testWeekCue(w,
-            "GZCLP's T2 deadlift: the second, lighter pull of the week (Friday is the heavy one). You did 225 × 8, 8, 8 on Nov 16, all three sets clean, and 230 × 8 × 3 is the week 4 plan; 235, then 240 after that. Keep it submaximal: you felt a head rush on heavy pulls on Dec 11, so breathe at the bottom of every rep, keep the neck neutral, and leave 2 reps in the tank, since you paddle tonight. Reset every rep: bar over mid-foot, lats tight, push the floor away. All 3 sets at 8 → +5 lb next week. If the back goes over 3/10, stop and tell me."),
+            "GZCLP's T2 deadlift: the second, lighter pull of the week (Friday is the heavy one). You did 225 × 8, 8, 8 on Nov 16, all three sets clean, then 230 × 8 × 3 in week 4, 235 in week 5 and 240 in week 6. Keep it submaximal: you felt a head rush on heavy pulls on Dec 11, so breathe at the bottom of every rep, keep the neck neutral, and leave 2 reps in the tank, since you paddle tonight. Reset every rep: bar over mid-foot, lats tight, push the floor away. All 3 sets at 8 → +5 lb next week. If the back goes over 3/10, stop and tell me."),
       },
       {
         name: "Seated DB Shoulder Press", hevyTitle: "Shoulder Press (Dumbbell)", tier: "T2", restSeconds: 120,
@@ -575,7 +575,9 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         rx: (w) => (w === 5 || w === 6
           ? { sets: acc(w), reps: 8, repsLabel: "8–10", weightLb: 105, loadLabel: "105 lb" }
           : { sets: acc(w), reps: 8, repsLabel: "8–10", weightLb: 95, loadLabel: "95 lb" }),
-        cue: "Superset with the hammer curl: back extension, then straight into the curl, rest 60 s. Hinge at the hips with a neutral spine and a 2 s hold at the top. You did 90 × 10, 10, 10 on Nov 20, then 95 × 8, 8, 8 on Nov 27. Build to 3 × 10 at 95 before adding weight. If the session is past 75 min, this pair is the first to go.",
+        cue: (w) => w === 5 || w === 6
+          ? "Superset with the hammer curl, rest 60 s. Hinge at the hips with a neutral spine and a 2 s hold at the top. You did 105 × 8, 8, 8 on Dec 11. Build to 3 × 10 at 105 before adding weight. If the session is past 75 min, this pair is the first to go."
+          : "Superset with the hammer curl: back extension, then straight into the curl, rest 60 s. Hinge at the hips with a neutral spine and a 2 s hold at the top. You did 90 × 10, 10, 10 on Nov 20, then 95 × 8, 8, 8 on Nov 27. Build to 3 × 10 at 95 before adding weight. If the session is past 75 min, this pair is the first to go.",
       },
       {
         name: "Hammer Curl", hevyTitle: "Hammer Curl (Dumbbell)", tier: "T3", restSeconds: 60, superset: "A", weeks: [1, 2, 4, 5, 6, 7],
@@ -601,7 +603,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
             w === 4
               ? "Deload week: bodyweight only, 3 × 5, smooth reps from a full dead hang. If the shoulder goes over 3/10, stop. You did +62.5 × 4 × 5 on Nov 29 and 21 bodyweight reps on Dec 5."
             : w >= 5
-              ? `Ramping back after the Dec 5 shoulder tweak: +45 × 4 in week 5, then +62.5 × 4 in week 6 (your Nov 29 load), only if the week before was pain-free. Then the normal 4–5 rep double progression resumes. Scapular pull-ups first.`
+              ? `Ramping back after the Dec 5 shoulder tweak: +45 × 4 in week 5, then +55 × 4 in week 6, only if the week before was pain-free. You did +25 × 8, 8, 8 on Dec 11. Then the normal 4–5 rep double progression resumes. Scapular pull-ups first.`
             : w === 1
               ? "Your #2 lift. You did +60 × 3, 3, 3, 3, 3 on Nov 15, all five sets, so +65 now. Scapular pull-ups first. Dead hang, shoulders down first, chin clearly over. Last set AMRAP, 1 clean rep left. Every set at 3+ → +5; a miss repeats. Your Aug 10 best is +70 × 3."
               : "You did +62.5 × 4 × 5 on Nov 29 (after +65 × 3, 3, 2 on Nov 22). Rep range 4–5, one step a week: the target is on the plan, last set AMRAP. Every set at the top of the range → next week is the next step (reps first, then +2.5 lb with the reps back at 4). A miss repeats the week. Scapular pull-ups first. Dead hang, shoulders down first, chin clearly over. Your Aug 10 best is +70 × 3."),
