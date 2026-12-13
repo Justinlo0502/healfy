@@ -9,8 +9,9 @@ export const PROGRAM_LOG: ProgramLogEntry[] = [
     date: "2026-12-13",
     title: "Weighted pull-ups back",
     changes: [
-      "You said the shoulder is fine, so Sunday Dec 13 goes weighted again at the week 3 load: 5 × 4 at +62.5 instead of bodyweight 3 × 5.",
-      "The 4–5 rep double progression carries on from there: week 5 is 5 × 5 at +62.5, week 6 is 5 × 4 at +65. Friday stays 4 × 8 at +25, then +30.",
+      "You said the shoulder is fine, so Sunday Dec 13 goes weighted again instead of bodyweight 3 × 5.",
+      "Sunday weighted pull-ups now follow GZCLP T1 rules exactly: 5 × 3+ (last set AMRAP), +5 lb after every Sunday where all sets hit 3. +67.5 on Dec 13, then +72.5 and +77.5. On a miss the weight stays and the scheme steps to 6 × 2+, then 10 × 1+, then a 5RM test and a restart at 85% of it.",
+      "Friday weighted pull-ups stay the T2: 4 × 8 at +25, then +30.",
     ],
   },
   {

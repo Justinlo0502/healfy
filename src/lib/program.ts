@@ -149,8 +149,8 @@ const SQUAT: Step[] = [[5, 5, 200], [5, 5, 200], [5, 5, 225], [3, 5, 185], [5, 5
 const DEADLIFT_VOLUME: Step[] = [[3, 8, 225], [3, 8, 230], [3, 8, 230], [3, 8, 230], [3, 8, 235], [3, 8, 240], [2, 5, 205]];
 /** Friday deadlift 5 × 3+ (GZCLP T1). Skipped Nov 20; 255 × 5, 5 on Nov 27 was only 2 of 5 sets, so 255 repeats in week 3. Before that: 275 × 3, 2, 2 (Nov 6), which missed reps. */
 const DEADLIFT_HEAVY: Step[] = [[5, 3, 255], [5, 3, 255], [5, 3, 255], [3, 3, 225], [5, 3, 275], [5, 3, 285], [3, 3, 225]];
-/** Sunday weighted pull-up, added lb. Logged +65 × 3, 3, 2 then +62.5 × 3, 3 (Nov 22) and +62.5 × 4 × 5 (Nov 29). Double progression in a 4–5 rep range: one step a week, reps then load. 5 × 4 at 62.5, then 5 × 5 at 62.5, then +2.5 lb and back to 5 × 4 at 65, then 5 × 5 at 65. The load only moves 2.5 lb every second week, and only if every set hit the top. After the Dec 5 shoulder tweak: bodyweight in the week 4 plan, then weighted again from Dec 13 at +62.5 × 4, the week 3 load, and the 4–5 rep progression carries on. */
-const PULLUP_HEAVY: Step[] = [[5, 3, 65], [5, 3, 65], [5, 4, 62.5], [5, 4, 62.5], [5, 5, 62.5], [5, 4, 65], [3, 3, 45]];
+/** Sunday weighted pull-up, added lb. Logged +65 × 3, 3, 2 then +62.5 × 3, 3 (Nov 22) and +62.5 × 4 × 5 (Nov 29). Double progression in a 4–5 rep range: one step a week, reps then load. 5 × 4 at 62.5, then 5 × 5 at 62.5, then +2.5 lb and back to 5 × 4 at 65, then 5 × 5 at 65. The load only moves 2.5 lb every second week, and only if every set hit the top. After the Dec 5 shoulder tweak: bodyweight in the week 4 plan, then weighted again from Dec 13 under straight GZCLP T1 rules: 5 × 3+ at +67.5, +5 lb per successful Sunday, failure stages 6 × 2+ → 10 × 1+ → 5RM test and restart at 85%. */
+const PULLUP_HEAVY: Step[] = [[5, 3, 65], [5, 3, 65], [5, 4, 62.5], [5, 3, 67.5], [5, 3, 72.5], [5, 3, 77.5], [3, 3, 45]];
 
 /** Friday bodyweight pull-ups, weeks 1–6: one max set, then sets of `size` until the rep total is reached. */
 const PULLUP_VOLUME: { total: number; size: number; sets: number }[] = [
@@ -595,15 +595,18 @@ export const PROGRAM_DAYS: ProgramDay[] = [
       ...SHOULDER_REHAB,
       {
         name: "Weighted Pull-up", hevyTitle: "Pull Up (Weighted)", tier: "T1", restSeconds: 120,
-        rx: (w) => ladderRx(PULLUP_HEAVY, w, true, belt),
+        rx: (w) => {
+          const r = ladderRx(PULLUP_HEAVY, w, true, belt);
+          return w === SHOULDER_WEEK ? { ...r, repsLabel: `${r.reps}+` } : r;
+        },
         ramp: () => pullUpRamp(),
         primer: [SCAP_PULLUP],
         cue: (w) =>
           testWeekCue(w,
             w === 4
-              ? "Weighted is back where you left it (you said on Dec 13 the shoulder is fine): 5 × 4 at +62.5, the same as week 3. Smooth reps from a full dead hang. If the shoulder goes over 3/10, stop and finish at bodyweight."
+              ? "GZCLP T1, coming out of the deload: 5 × 3+ at +67.5, 5 lb over your +62.5 × 4 work. Last set AMRAP with 1 clean rep left. Every set at 3+ → +5 lb next Sunday. Miss a set → stay at this weight and switch to 6 × 2+, then 10 × 1+; after that, test a 5RM and restart 5 × 3+ at 85% of it. Your best is +70 × 3 (Aug 10). Dead hang, chin clearly over, stop at 3/10 shoulder pain."
             : w >= 5
-              ? `Double progression picks up where it left off: 5 × 4 at +62.5 on Dec 13, then 5 × 5 at +62.5 in week 5, then +65 × 4 in week 6. Move up only if every set hit the target and the shoulder stayed pain-free; a miss repeats the week. Scapular pull-ups first.`
+              ? `GZCLP T1: 5 × 3+ at +${w === 5 ? "72.5" : "77.5"} if every set hit 3 last Sunday, last set AMRAP with 1 clean rep left. If last Sunday missed, stay at that weight and do the next stage: 6 × 2+, then 10 × 1+, then test a 5RM and restart 5 × 3+ at 85% of it. Scapular pull-ups first. Dead hang, chin clearly over.`
             : w === 1
               ? "Your #2 lift. You did +60 × 3, 3, 3, 3, 3 on Nov 15, all five sets, so +65 now. Scapular pull-ups first. Dead hang, shoulders down first, chin clearly over. Last set AMRAP, 1 clean rep left. Every set at 3+ → +5; a miss repeats. Your Aug 10 best is +70 × 3."
               : "You did +62.5 × 4 × 5 on Nov 29 (after +65 × 3, 3, 2 on Nov 22). Rep range 4–5, one step a week: the target is on the plan, last set AMRAP. Every set at the top of the range → next week is the next step (reps first, then +2.5 lb with the reps back at 4). A miss repeats the week. Scapular pull-ups first. Dead hang, shoulders down first, chin clearly over. Your Aug 10 best is +70 × 3."),
