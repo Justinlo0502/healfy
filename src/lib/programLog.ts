@@ -9,8 +9,8 @@ export const PROGRAM_LOG: ProgramLogEntry[] = [
     date: "2026-12-13",
     title: "Weighted pull-ups back",
     changes: [
-      "You said the shoulder is fine, so Sunday Dec 13 goes weighted again: 3 × 4 at +45 instead of bodyweight 3 × 5.",
-      "Sunday weeks 5–6 move up a step: 5 × 4 at +55, then +62.5 (your Nov 29 level), each only after a pain-free week. Friday stays 4 × 8 at +25, then +30.",
+      "You said the shoulder is fine, so Sunday Dec 13 goes weighted again at the week 3 load: 5 × 4 at +62.5 instead of bodyweight 3 × 5.",
+      "The 4–5 rep double progression carries on from there: week 5 is 5 × 5 at +62.5, week 6 is 5 × 4 at +65. Friday stays 4 × 8 at +25, then +30.",
     ],
   },
   {
