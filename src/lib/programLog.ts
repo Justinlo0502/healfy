@@ -12,6 +12,7 @@ export const PROGRAM_LOG: ProgramLogEntry[] = [
       "You said the shoulder is fine, so Sunday Dec 13 goes weighted again instead of bodyweight 3 × 5.",
       "Sunday weighted pull-ups now follow GZCLP T1 rules exactly: 5 × 3+ (last set AMRAP), +2.5 lb after every Sunday where all sets hit 3. +65 on Dec 13, then +67.5 and +70. On a miss the weight stays and the scheme steps to 6 × 2+, then 10 × 1+, then a 5RM test and a restart at 85% of it.",
       "Friday weighted pull-ups stay the T2: 4 × 8 at +25, then +30.",
+      "Logged +65 × 3, 3, 3, 3, 4 on Dec 13, every set hit, so week 5 Sunday is +67.5 (Hevy updated, week 6 set to +70).",
     ],
   },
   {
