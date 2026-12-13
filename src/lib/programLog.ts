@@ -6,6 +6,14 @@ export type ProgramLogEntry = { date: string; title: string; changes: string[] }
 
 export const PROGRAM_LOG: ProgramLogEntry[] = [
   {
+    date: "2026-12-13",
+    title: "Weighted pull-ups back",
+    changes: [
+      "You said the shoulder is fine, so Sunday Dec 13 goes weighted again: 3 × 4 at +45 instead of bodyweight 3 × 5.",
+      "Sunday weeks 5–6 move up a step: 5 × 4 at +55, then +62.5 (your Nov 29 level), each only after a pain-free week. Friday stays 4 × 8 at +25, then +30.",
+    ],
+  },
+  {
     date: "2026-11-30",
     title: "Dec 5 test day",
     changes: [

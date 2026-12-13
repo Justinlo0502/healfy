@@ -149,8 +149,8 @@ const SQUAT: Step[] = [[5, 5, 200], [5, 5, 200], [5, 5, 225], [3, 5, 185], [5, 5
 const DEADLIFT_VOLUME: Step[] = [[3, 8, 225], [3, 8, 230], [3, 8, 230], [3, 8, 230], [3, 8, 235], [3, 8, 240], [2, 5, 205]];
 /** Friday deadlift 5 × 3+ (GZCLP T1). Skipped Nov 20; 255 × 5, 5 on Nov 27 was only 2 of 5 sets, so 255 repeats in week 3. Before that: 275 × 3, 2, 2 (Nov 6), which missed reps. */
 const DEADLIFT_HEAVY: Step[] = [[5, 3, 255], [5, 3, 255], [5, 3, 255], [3, 3, 225], [5, 3, 275], [5, 3, 285], [3, 3, 225]];
-/** Sunday weighted pull-up, added lb. Logged +65 × 3, 3, 2 then +62.5 × 3, 3 (Nov 22) and +62.5 × 4 × 5 (Nov 29). Double progression in a 4–5 rep range: one step a week, reps then load. 5 × 4 at 62.5, then 5 × 5 at 62.5, then +2.5 lb and back to 5 × 4 at 65, then 5 × 5 at 65. The load only moves 2.5 lb every second week, and only if every set hit the top. */
-const PULLUP_HEAVY: Step[] = [[5, 3, 65], [5, 3, 65], [5, 4, 62.5], [3, 5, 0], [5, 4, 45], [5, 4, 55], [3, 3, 45]];
+/** Sunday weighted pull-up, added lb. Logged +65 × 3, 3, 2 then +62.5 × 3, 3 (Nov 22) and +62.5 × 4 × 5 (Nov 29). Double progression in a 4–5 rep range: one step a week, reps then load. 5 × 4 at 62.5, then 5 × 5 at 62.5, then +2.5 lb and back to 5 × 4 at 65, then 5 × 5 at 65. The load only moves 2.5 lb every second week, and only if every set hit the top. After the Dec 5 shoulder tweak: bodyweight in the week 4 plan, then weighted again from Dec 13 at +45 × 4 × 3, +55 and +62.5 in weeks 5–6. */
+const PULLUP_HEAVY: Step[] = [[5, 3, 65], [5, 3, 65], [5, 4, 62.5], [3, 4, 45], [5, 4, 55], [5, 4, 62.5], [3, 3, 45]];
 
 /** Friday bodyweight pull-ups, weeks 1–6: one max set, then sets of `size` until the rep total is reached. */
 const PULLUP_VOLUME: { total: number; size: number; sets: number }[] = [
@@ -601,9 +601,9 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         cue: (w) =>
           testWeekCue(w,
             w === 4
-              ? "Deload week: bodyweight only, 3 × 5, smooth reps from a full dead hang. If the shoulder goes over 3/10, stop. You did +62.5 × 4 × 5 on Nov 29 and 21 bodyweight reps on Dec 5."
+              ? "Weighted is back (you said on Dec 13 the shoulder is fine): 3 × 4 at +45, deload volume, smooth reps from a full dead hang, 1–2 reps left in every set. If the shoulder goes over 3/10, stop and finish at bodyweight. You did +62.5 × 4 × 5 on Nov 29 and +25 × 8, 8, 8 on Dec 11."
             : w >= 5
-              ? `Ramping back after the Dec 5 shoulder tweak: +45 × 4 in week 5, then +55 × 4 in week 6, only if the week before was pain-free. You did +25 × 8, 8, 8 on Dec 11. Then the normal 4–5 rep double progression resumes. Scapular pull-ups first.`
+              ? `Ramping back after the Dec 5 shoulder tweak: +45 × 4 × 3 on Dec 13, then 5 × 4 at +55 in week 5 and +62.5 in week 6 (your Nov 29 level), each only if the week before was pain-free. Then the normal 4–5 rep double progression resumes. Scapular pull-ups first.`
             : w === 1
               ? "Your #2 lift. You did +60 × 3, 3, 3, 3, 3 on Nov 15, all five sets, so +65 now. Scapular pull-ups first. Dead hang, shoulders down first, chin clearly over. Last set AMRAP, 1 clean rep left. Every set at 3+ → +5; a miss repeats. Your Aug 10 best is +70 × 3."
               : "You did +62.5 × 4 × 5 on Nov 29 (after +65 × 3, 3, 2 on Nov 22). Rep range 4–5, one step a week: the target is on the plan, last set AMRAP. Every set at the top of the range → next week is the next step (reps first, then +2.5 lb with the reps back at 4). A miss repeats the week. Scapular pull-ups first. Dead hang, shoulders down first, chin clearly over. Your Aug 10 best is +70 × 3."),
