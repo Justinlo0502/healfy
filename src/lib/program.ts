@@ -140,7 +140,7 @@ type Step = [number, number, number];
 /** Monday bench volume: 4 × 8 with one rule, +5 lb after a week where every set hit 8, otherwise repeat. Logged 155 × 8 × 4 (Nov 16), 160 × 8 × 5 (Nov 23) and 170 × 8 × 4 (Nov 30, every rep, e1RM 215). Week 4 became a deload (95 × 8 logged Dec 7 with the shoulder still sore); on Dec 11 Friday bench went 135 × 5, 155 × 5, 5 with the shoulder feeling good, and the shoulder was fine on Dec 13, so weeks 5–6 resume the original 180, 185. */
 const BENCH_VOLUME: Step[] = [[4, 8, 150], [5, 8, 155], [4, 8, 165], [4, 8, 95], [4, 8, 180], [4, 8, 185], [3, 5, 135]];
 /** Wednesday paused bench 4 × 5. Logged 165 × 5, 5, 5, 4 (Nov 18) and 170 × 5 × 4 (Nov 25, all sets), so it climbs 5 lb from 170. */
-const PAUSED_BENCH: Step[] = [[4, 5, 165], [4, 5, 170], [4, 5, 175], [3, 5, 135], [4, 5, 180], [4, 5, 185], [3, 5, 145]];
+const PAUSED_BENCH: Step[] = [[4, 5, 165], [4, 5, 170], [4, 5, 175], [3, 5, 135], [4, 5, 155], [4, 5, 160], [3, 5, 145]];
 /** Friday bench heavy 5 × 5+ (last set AMRAP). Logged 185 × 4 × 5 on Nov 20, 10 lb over the plan but a rep short on every set, so 185 repeats. */
 const BENCH_HEAVY: Step[] = [[5, 5, 175], [5, 5, 185], [5, 5, 190], [3, 8, 105], [5, 5, 195], [5, 5, 200], [3, 3, 155]];
 /** Wednesday squat 5 × 5, the only squat day. Logged 225 × 5, 5 on Nov 25 (25 lb over the plan, 2 of 5 sets), so 225 repeats as a full 5 × 5 before it climbs. */
@@ -408,7 +408,9 @@ export const PROGRAM_DAYS: ProgramDay[] = [
             w === 4
               ? `Shoulder recovery week: 3 × 5 at 135 with a still 1 s pause. The pause makes the bottom position the hardest, so keep it smooth and stop the set if the shoulder pinches. ${SHOULDER_PRESS_SETUP}`
             : w >= 5
-              ? `Back on the original ladder after the week 4 deload: ${w === 5 ? 180 : 185} × 5 × 4 with a still 1 s pause, no bounce. You did 170 × 5 × 4 on Nov 25 (all sets) and 205 × 3 on Dec 5. All 4 sets at 5 → +5 lb; a missed set repeats the load.`
+              ? (w === 5
+              ? "Monday's bench on Dec 14 was cut short by a minor shoulder twinge, so at your call this stays at last week's bench weight: 4 × 5 at 155 (you did 155 × 5, 5 on Dec 11). Still 1 s pause, no bounce. If the shoulder pinches, end the exercise there. All 4 sets at 5 → +5 lb next week (160)."
+              : `4 × 5 at 160 if all 4 sets hit 5 at 155 last Wednesday; otherwise repeat 155. Still 1 s pause, no bounce. A missed set repeats the load.`)
             : "Back on Wednesday at your request, since the 225 attempt on Nov 13 stalled near the end of the rep. Touch the chest, hold a still 1 s pause, then press: no bounce, same bar path every rep. You did 165 × 5, 5, 5, 4 on Nov 18, so 165 repeats until all 4 sets hit 5, then +5 lb. Stop if the elbow goes over 3/10."),
       },
       {
