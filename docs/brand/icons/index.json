@@ -1,0 +1,23 @@
+{
+  "healfy": "Healfy",
+  "architecture": "Architecture",
+  "sync-pipeline": "Sync pipeline",
+  "data-model": "Data model",
+  "domain-logic": "Domain logic",
+  "deploy": "Request and deploy",
+  "security": "Security",
+  "agent-integration": "MCP / agent integration",
+  "agentic": "Agentic engineering",
+  "skills": "Skills",
+  "orchestration": "Orchestration",
+  "guardrails": "Lessons and guardrails",
+  "timeline": "Timeline",
+  "playbook": "Playbook",
+  "chip": "Industry / chip design",
+  "cardio": "Cardio (Strava)",
+  "recovery": "Recovery (Garmin)",
+  "strength": "Strength (Hevy)",
+  "body-comp": "Body composition (Renpho)",
+  "cron": "Cron / schedule",
+  "diagrams": "Diagrams kit"
+}

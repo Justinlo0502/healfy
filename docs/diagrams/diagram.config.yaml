@@ -11,14 +11,14 @@
 
 project:
   name: "Healfy"
-  description: "Personal health/training dashboard (Next.js 16 + Prisma/Postgres) syncing Strava, Garmin, Hevy and coached by Claude"
+  description: "Personal health/training dashboard (Next.js 16 + Prisma/Postgres) syncing Strava, Garmin, Hevy and Renpho; Claude Code attaches via a local MCP server and the healfy-update skill"
   top_level: "src/app (Next.js App Router)"
   source_roots: ["src", "prisma", "mcp-server", "vercel.json"]
   include_globs: ["src/**/*.ts", "src/**/*.tsx", "prisma/*.ts", "mcp-server/*.ts", "vercel.json"]
   exclude_globs: ["**/test/**", "**/tests/**", "**/tb/**", "**/node_modules/**", "**/build/**", "**/.git/**", "**/.agents/**", "garmin-poc/**"]
   block_definition: "one deployable/runtime unit (Vercel stage, route group, lib module, or external service)"
   connection_definition: "HTTP call, git push/webhook, env-var injection, DB connection, cron trigger"
-  interface_naming: "HTTPS, git push, GitHub webhook, Vercel Cron GET + Bearer CRON_SECRET, Prisma/pg (DATABASE_URL), Strava OAuth/webhook, Anthropic API"
+  interface_naming: "HTTPS, git push, GitHub webhook, Vercel Cron GET + Bearer CRON_SECRET, Prisma/pg (DATABASE_URL), Strava OAuth/webhook, MCP stdio"
   notes: "Deployment topic: GitHub -> Vercel build (npm install runs prisma generate, next build) -> serverless functions + CDN, crons from vercel.json, Postgres via DATABASE_URL. UNSURE: Neon vs Supabase (README allows either); git-integration vs CLI deploy; whether production uses GARMIN_SIDECAR_URL (dev only)."
 
 drawio_cli: drawio                       # or a full path, e.g. "C:/Program Files/draw.io/draw.io.exe"
