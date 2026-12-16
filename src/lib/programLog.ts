@@ -6,6 +6,15 @@ export type ProgramLogEntry = { date: string; title: string; changes: string[] }
 
 export const PROGRAM_LOG: ProgramLogEntry[] = [
   {
+    date: "2026-12-16",
+    title: "After Week 5 Wed",
+    changes: [
+      "Paused bench: 180 × 5, 5, 5, 4 on Dec 16 (planned 155), last set a rep short and the pauses loose. Week 6 repeats 180 × 5 × 4 with strict 1 s pauses instead of 185 × 4 × 4. Clean sets there → 185.",
+      "Smith incline stays at 110 (110 × 8, 6, 4 on Dec 16) and the single-arm pushdown stays at 25 (25 × 8, 6, 6), at your call.",
+      "Week 6 Wednesday in Hevy: the leftover shoulder-rehab face pull block was removed, since rehab ended in week 4.",
+    ],
+  },
+  {
     date: "2026-12-13",
     title: "Weighted pull-ups back",
     changes: [

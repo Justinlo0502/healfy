@@ -17,6 +17,19 @@ export type Briefing = {
 };
 
 export const BRIEFINGS: Record<string, Briefing> = {
+  "W5-Wed": {
+    date: "2026-12-16",
+    verdict: "mixed",
+    summary:
+      "87 minutes, 12 over the cap. Paused bench went 25 lb over the plan, but the last set came up a rep short and you said the pauses were not well executed; the incline faded set to set.",
+    highlights: [
+      "Paused bench: 180 × 5, 5, 5, 4 against 4 × 5 at 155. Heavier than planned, but one rep short on the last set and, by your own account, the pauses were loose. A miss repeats the load, so week 6 is 180 × 5 × 4 again with strict 1 s pauses rather than 185 × 4 × 4: a clean 180 with real pauses is worth more than a heavier set of touch-and-go reps.",
+      "Back squat: not logged. Bulgarian split squat 75 × 6, 8, 8 was done instead. Squat stays a placeholder while the groin is managed.",
+      "Smith incline: 110 × 8, 6, 4 against 3 × 8–10. Only the first set hit 8, so 110 repeats next week, as you asked.",
+      "Single-arm pushdown: 25 × 8, 6, 6. Stays at 25 next week, as you asked, building to 8 on every set.",
+      "Pec fly 50 × 10 × 3 was added as the pushdown superset; the seated leg curl was not logged.",
+    ],
+  },
   "W2-Sun": {
     date: "2026-11-30",
     verdict: "mixed",
