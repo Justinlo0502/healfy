@@ -139,8 +139,8 @@ type Step = [number, number, number];
 /** Week 4 on every bench ladder was the Dec 5 shoulder deload. Weeks 5–6 resume the original ladders: the deload takes the place of the week 4 step and the climb carries on, as after a 5/3/1 deload (the lift goes up, it does not repeat). */
 /** Monday bench volume: 4 × 8 with one rule, +5 lb after a week where every set hit 8, otherwise repeat. Logged 155 × 8 × 4 (Nov 16), 160 × 8 × 5 (Nov 23) and 170 × 8 × 4 (Nov 30, every rep, e1RM 215). Week 4 became a deload (95 × 8 logged Dec 7 with the shoulder still sore); on Dec 11 Friday bench went 135 × 5, 155 × 5, 5 with the shoulder feeling good, and the shoulder was fine on Dec 13, so weeks 5–6 resume the original 180, 185. */
 const BENCH_VOLUME: Step[] = [[4, 8, 150], [5, 8, 155], [4, 8, 165], [4, 8, 95], [4, 8, 180], [4, 8, 185], [3, 5, 135]];
-/** Wednesday paused bench 4 × 5. Logged 165 × 5, 5, 5, 4 (Nov 18) and 170 × 5 × 4 (Nov 25, all sets), so it climbs 5 lb from 170. */
-const PAUSED_BENCH: Step[] = [[4, 5, 165], [4, 5, 170], [4, 5, 175], [3, 5, 135], [4, 5, 155], [4, 5, 160], [3, 5, 145]];
+/** Wednesday paused bench 4 × 5. Logged 165 × 5, 5, 5, 4 (Nov 18), 170 × 5 × 4 (Nov 25, all sets) and 180 × 5, 5, 5, 4 (Dec 16, 25 lb over the planned 155, last set a rep short and the pauses not held well). A missed set repeats the load, so week 6 is 180 × 5 × 4 again with strict pauses. */
+const PAUSED_BENCH: Step[] = [[4, 5, 165], [4, 5, 170], [4, 5, 175], [3, 5, 135], [4, 5, 155], [4, 5, 180], [3, 5, 145]];
 /** Friday bench heavy 5 × 5+ (last set AMRAP). Logged 185 × 4 × 5 on Nov 20, 10 lb over the plan but a rep short on every set, so 185 repeats. */
 const BENCH_HEAVY: Step[] = [[5, 5, 175], [5, 5, 185], [5, 5, 190], [3, 8, 105], [5, 5, 195], [5, 5, 200], [3, 3, 155]];
 /** Wednesday squat 5 × 5, the only squat day. Logged 225 × 5, 5 on Nov 25 (25 lb over the plan, 2 of 5 sets), so 225 repeats as a full 5 × 5 before it climbs. */
@@ -410,7 +410,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
             : w >= 5
               ? (w === 5
               ? "Monday's bench on Dec 14 was cut short by a minor shoulder twinge, so at your call this stays at last week's bench weight: 4 × 5 at 155 (you did 155 × 5, 5 on Dec 11). Still 1 s pause, no bounce. If the shoulder pinches, end the exercise there. All 4 sets at 5 → +5 lb next week (160)."
-              : `4 × 5 at 160 if all 4 sets hit 5 at 155 last Wednesday; otherwise repeat 155. Still 1 s pause, no bounce. A missed set repeats the load.`)
+              : "You did 180 × 5, 5, 5, 4 on Dec 16, 25 lb over the plan, but the last set was a rep short and the pauses were not held well. So 180 repeats as 4 × 5 and this week the pause is the job: touch, hold a dead-still 1 s count with no sink or bounce, then press. Only reps with a real pause count. All 4 sets at 5 with clean pauses → +5 lb (185).")
             : "Back on Wednesday at your request, since the 225 attempt on Nov 13 stalled near the end of the rep. Touch the chest, hold a still 1 s pause, then press: no bounce, same bar path every rep. You did 165 × 5, 5, 5, 4 on Nov 18, so 165 repeats until all 4 sets hit 5, then +5 lb. Stop if the elbow goes over 3/10."),
       },
       {
@@ -430,12 +430,12 @@ export const PROGRAM_DAYS: ProgramDay[] = [
           const v = 110;
           return { sets: acc(w), reps: 8, repsLabel: "8–10", weightLb: v, loadLabel: `${v} lb` };
         },
-        cue: "Upper chest, a different angle from flat bench. You did 100 × 8, 8, 8 on Nov 18, then 110 × 7, 7, 7 on Nov 25. Stay at 110 until all 3 sets hit 8, then build to 10 before adding 5 lb. The incline machine is a fine swap.",
+        cue: "Upper chest, a different angle from flat bench. You did 110 × 8, 6, 4 on Dec 16, after the paused bench. Stay at 110 until all 3 sets hit 8, then build to 10 before adding 5 lb. The incline machine is a fine swap.",
       },
       {
         name: "Single-Arm Triceps Pushdown (Cable)", hevyTitle: "Single Arm Triceps Pushdown (Cable)", tier: "T3", restSeconds: 60,
         rx: (w) => ({ sets: acc(w), reps: 6, repsLabel: "6–10 / arm", weightLb: 25, loadLabel: "25 lb" }),
-        cue: "Replaces the overhead DB extension, which you swapped out on Nov 18 and Nov 25. Elbow pinned to the side, full lockout, 2 s down. You did 20 × 10, 25 × 10, 25 × 6 on Nov 18, then 25 × 6, 6, 6 on Nov 25. Stay at 25 until all 3 sets hit 8, then build to 10. Stop the set if the elbow goes over 3/10.",
+        cue: "Replaces the overhead DB extension, which you swapped out on Nov 18 and Nov 25. Elbow pinned to the side, full lockout, 2 s down. You did 25 × 8, 6, 6 on Dec 16. Stay at 25 until all 3 sets hit 8, then build to 10. Stop the set if the elbow goes over 3/10.",
       },
       {
         name: "Seated Leg Curl", hevyTitle: "Seated Leg Curl (Machine)", tier: "T3", restSeconds: 75,
