@@ -137,8 +137,8 @@ const acc = (week: number, sets = 3) => (week === TEST_WEEK || week === SHOULDER
 type Step = [number, number, number];
 
 /** Week 4 on every bench ladder was the Dec 5 shoulder deload. Weeks 5–6 resume the original ladders: the deload takes the place of the week 4 step and the climb carries on, as after a 5/3/1 deload (the lift goes up, it does not repeat). */
-/** Monday bench volume: 4 × 8 with one rule, +5 lb after a week where every set hit 8, otherwise repeat. Logged 155 × 8 × 4 (Nov 16), 160 × 8 × 5 (Nov 23) and 170 × 8 × 4 (Nov 30, every rep, e1RM 215). Week 4 became a deload (95 × 8 logged Dec 7 with the shoulder still sore); on Dec 11 Friday bench went 135 × 5, 155 × 5, 5 with the shoulder feeling good, and the shoulder was fine on Dec 13, so weeks 5–6 resume the original 180, 185. */
-const BENCH_VOLUME: Step[] = [[4, 8, 150], [5, 8, 155], [4, 8, 165], [4, 8, 95], [4, 8, 180], [4, 8, 185], [3, 5, 135]];
+/** Monday bench volume: 4 × 8 with one rule, +5 lb after a week where every set hit 8, otherwise repeat. Logged 155 × 8 × 4 (Nov 16), 160 × 8 × 5 (Nov 23) and 170 × 8 × 4 (Nov 30, every rep, e1RM 215). Week 4 became a deload (95 × 8 logged Dec 7 with the shoulder still sore); on Dec 11 Friday bench went 135 × 5, 155 × 5, 5 with the shoulder feeling good, and the shoulder was fine on Dec 13, so week 5 resumed at 180. Logged 175 × 8, 7 on Dec 14 (then 135 back-offs after a shoulder twinge): a set short, so week 6 repeats 175. */
+const BENCH_VOLUME: Step[] = [[4, 8, 150], [5, 8, 155], [4, 8, 165], [4, 8, 95], [4, 8, 180], [4, 8, 175], [3, 5, 135]];
 /** Wednesday paused bench 4 × 5. Logged 165 × 5, 5, 5, 4 (Nov 18), 170 × 5 × 4 (Nov 25, all sets) and 180 × 5, 5, 5, 4 (Dec 16, 25 lb over the planned 155, last set a rep short and the pauses not held well). A missed set repeats the load, so week 6 is 180 × 5 × 4 again with strict pauses. */
 const PAUSED_BENCH: Step[] = [[4, 5, 165], [4, 5, 170], [4, 5, 175], [3, 5, 135], [4, 5, 155], [4, 5, 180], [3, 5, 145]];
 /** Friday bench heavy 5 × 5+ (last set AMRAP). Logged 185 × 4 × 5 on Nov 20, 10 lb over the plan but a rep short on every set, so 185 repeats. */
@@ -357,6 +357,8 @@ export const PROGRAM_DAYS: ProgramDay[] = [
           testWeekCue(w,
             w === 4
               ? `Deload week after the Dec 5 shoulder tweak: you did 95 × 8 on Dec 7 with the shoulder still a bit iffy. Slow 2 s lowering, 1 s pause on the chest. ${SHOULDER_PRESS_SETUP}`
+            : w >= 6
+              ? "You did 175 × 8, 7 on Dec 14 (planned 180 × 8 × 4), then dropped to 135 × 10, 8, 8 after a minor shoulder twinge. The second set came up a rep short, so 175 repeats: 4 × 8. Every set at 8 is the goal; this is the last full volume week before the week 7 test. Shoulder blades pinned, modest arch, stop the exercise if the shoulder pinches."
             : w >= 5
               ? `Back on the original ladder after the week 4 deload: ${w === 5 ? 180 : 185} × 8 × 4. You did 170 × 8 × 4 on Nov 30 (every rep, e1RM 215) and 205 × 3 on Dec 5. Every set at 8 → +5 lb next week; a set at 6–7 repeats the load. Shoulder blades pinned, modest arch.`
             : w === 1
@@ -369,26 +371,31 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         ramp: (w) => dlRamp(DEADLIFT_VOLUME[w - 1][2]),
         cue: (w) =>
           testWeekCue(w,
-            "GZCLP's T2 deadlift: the second, lighter pull of the week (Friday is the heavy one). You did 225 × 8, 8, 8 on Nov 16, all three sets clean, then 230 × 8 × 3 in week 4, 235 in week 5 and 240 in week 6. Keep it submaximal: you felt a head rush on heavy pulls on Dec 11, so breathe at the bottom of every rep, keep the neck neutral, and leave 2 reps in the tank, since you paddle tonight. Reset every rep: bar over mid-foot, lats tight, push the floor away. All 3 sets at 8 → +5 lb next week. If the back goes over 3/10, stop and tell me."),
+            (w >= 6
+              ? "GZCLP's T2 deadlift: the second, lighter pull of the week (Friday is the heavy one). You pulled 255 × 6, 3, 4 on Dec 14, 20 lb over the planned 235 and well short of 8 reps a set. The T2 job is clean 8s, so week 6 is 240 × 8 × 3, not heavier."
+              : "GZCLP's T2 deadlift: the second, lighter pull of the week (Friday is the heavy one). You did 225 × 8, 8, 8 on Nov 16, all three sets clean, then 230 × 8 × 3 in week 4, 235 in week 5 and 240 in week 6.") +
+            " Keep it submaximal: you felt a head rush on heavy pulls on Dec 11, so breathe at the bottom of every rep, keep the neck neutral, and leave 2 reps in the tank, since you paddle tonight. Reset every rep: bar over mid-foot, lats tight, push the floor away. All 3 sets at 8 → +5 lb next week. If the back goes over 3/10, stop and tell me."),
       },
       {
         name: "Seated DB Shoulder Press", hevyTitle: "Shoulder Press (Dumbbell)", tier: "T2", restSeconds: 120,
         weeks: [1, 2, 3, 5, 6, 7],
         rx: (w) => {
-          const db = 50;
+          const db = w >= 6 ? 45 : 50;
           return { sets: acc(w), reps: 8, repsLabel: "8–10", weightLb: db, loadLabel: `${db}s` };
         },
-        cue: "Bench at 80–90°, back on the pad, elbows slightly forward. You did 45s × 9, 9, 9 on Nov 16, 50s × 6, 7, 7 on Nov 23, then 50s × 8, 8, 8 on Nov 30. Stay at 50s and build all 3 sets to 10 before going up to 55s.",
+        cue: (w) => w >= 6
+          ? "Bench at 80–90°, back on the pad, elbows slightly forward. You went light with 35s × 8, 8, 8 on Dec 14 after the shoulder twinge (50s × 8, 8, 8 on Nov 30 before the tweak). 45s this week as the step back up: pain-free 3 × 10 → 50s. Stop the set if the shoulder pinches."
+          : "Bench at 80–90°, back on the pad, elbows slightly forward. You did 45s × 9, 9, 9 on Nov 16, 50s × 6, 7, 7 on Nov 23, then 50s × 8, 8, 8 on Nov 30. Stay at 50s and build all 3 sets to 10 before going up to 55s.",
       },
       {
         name: "Nautilus Rear Delt Fly", hevyTitle: "Nautilus Rear Delt Fly", tier: "T3", restSeconds: 0, superset: "A",
         rx: (w) => ({ sets: acc(w), reps: 8, repsLabel: "8–12", weightLb: 50, loadLabel: "50 lb" }),
-        cue: "Superset with the pushdown: fly, then straight into the pushdown, rest 60 s. Lead with the elbows, no shrugging. You did 50 × 6, 6, 6 (Nov 16), 50 × 7, 7, 7 (Nov 23) and 50 × 9, 9, 9 (Nov 30). Build to 12 before adding weight.",
+        cue: "Superset with the pushdown: fly, then straight into the pushdown, rest 60 s. Lead with the elbows, no shrugging. You did 50 × 9, 9, 9 (Nov 30), then 40 × 14 and 50 × 11, 10 on Dec 14. Stay at 50 and build every set to 12 before adding weight.",
       },
       {
         name: "Triceps Pushdown", hevyTitle: "Triceps Pushdown", tier: "T3", restSeconds: 60, superset: "A",
         rx: (w) => ({ sets: acc(w), reps: 8, repsLabel: "8–12", weightLb: 50, loadLabel: "50 lb" }),
-        cue: "Cable pushdown, superset with the rear delt fly. Elbows pinned to the sides, full lockout, 2 s down. You did 50 × 6, 6 (Nov 16), 50 × 7, 7, 7 (Nov 23) and 50 × 9, 8, 8 (Nov 30). Build to 12 before adding weight. Stop the set if the elbow goes over 3/10.",
+        cue: "Cable pushdown, superset with the rear delt fly. Elbows pinned to the sides, full lockout, 2 s down. You did 50 × 9, 8, 8 (Nov 30), then 50 × 12, 10, 6 on Dec 14. Stay at 50 and build every set to 12 before adding weight. Stop the set if the elbow goes over 3/10.",
       },
       ...FOREARM_FINISHER,
     ],
@@ -611,13 +618,13 @@ export const PROGRAM_DAYS: ProgramDay[] = [
       },
       {
         name: "Chest-Supported Row (Nautilus Upper Back Row)", hevyTitle: "Nautilus Upper Back Row", tier: "T2", restSeconds: 0, superset: "A",
-        rx: (w) => ({ sets: acc(w), reps: 6, repsLabel: "6–10", weightLb: 140, loadLabel: "140 lb" }),
-        cue: "Superset with the single-arm row: upper back row, then straight into the single-arm row, rest 90 s. Chest on the pad so the lower back rests before Monday. You did 130 × 8, 8, 8 on Nov 15, then 140 × 6, 6, 6 on Nov 22 and 140 × 8, 8, 8 on Nov 29. Stay at 140 until all 3 sets hit 10, then add weight.",
+        rx: (w) => (w >= 5 ? { sets: acc(w), reps: 6, repsLabel: "6–10", weightLb: 150, loadLabel: "150 lb" } : { sets: acc(w), reps: 6, repsLabel: "6–10", weightLb: 140, loadLabel: "140 lb" }),
+        cue: "Superset with the single-arm row: upper back row, then straight into the single-arm row, rest 90 s. Chest on the pad so the lower back rests before Monday. You did 140 × 8, 8, 8 on Nov 29, then went up to 150 × 6, 6, 6 on Dec 13. Stay at 150 and build all 3 sets to 10, then add weight.",
       },
       {
         name: "Single-Arm Cable Row", hevyTitle: "Single Arm Cable Row", tier: "T3", restSeconds: 90, superset: "A",
-        rx: (w) => ({ sets: acc(w), reps: 8, repsLabel: "8–10 / arm", weightLb: 71, loadLabel: "71 lb" }),
-        cue: "Superset with the upper back row. Reach long, then pull the elbow to the hip without twisting. You did 66 × 8, 8, 8 on Nov 22, then 66 × 10, 10, 10 on Nov 29, the top of the range, so 71 now. Build back to 10 before the next jump. The single-arm machine row (120 × 8, 8 on Nov 8) is a fine swap.",
+        rx: (w) => ({ sets: acc(w), reps: 8, repsLabel: "8–10 / arm", weightLb: w >= 5 ? 82 : 71, loadLabel: w >= 5 ? "82 lb" : "71 lb" }),
+        cue: "Superset with the upper back row. Reach long, then pull the elbow to the hip without twisting. You did 66 × 10, 10, 10 on Nov 29, then 82 × 6, 6, 8 on Dec 13. Stay at 82 and build every set to 8, then 10, before the next jump. The single-arm machine row (120 × 8, 8 on Nov 8) is a fine swap.",
       },
       {
         name: "DB Lateral Raise", hevyTitle: "Lateral Raise (Dumbbell)", tier: "T3", restSeconds: 0, superset: "B",

@@ -17,6 +17,39 @@ export type Briefing = {
 };
 
 export const BRIEFINGS: Record<string, Briefing> = {
+  "W5-Mon": {
+    date: "2026-12-18",
+    verdict: "behind",
+    summary:
+      "84 minutes, 19 over the cap. A minor shoulder twinge cut the bench short and the DB press went light; the deadlift was heavier than planned but well short on reps.",
+    highlights: [
+      "Bench volume: 175 × 8, 7 against 4 × 8 at 180, then 135 × 10, 8, 8 after the shoulder twinge. The second set was a rep short, so week 6 repeats 175 × 8 × 4 instead of climbing to 185.",
+      "Deadlift volume: 255 × 6, 3, 4 against 3 × 8 at 235. Heavier than planned, but far from 8s. The T2 job is clean 8s, so week 6 stays 240 × 8 × 3.",
+      "DB shoulder press: 35s × 8, 8, 8 against 50s, kept light for the shoulder. Week 6 steps back up to 45s.",
+      "Rear delt fly 40 × 14, then 50 × 11, 10, and pushdown 50 × 12, 10, 6: both stay at 50 and build to 12.",
+    ],
+  },
+  "W4-Sun": {
+    date: "2026-12-18",
+    verdict: "on-plan",
+    summary: "65 minutes. Weighted pull-ups back at +65 with every set hit, and both rows went heavier than planned.",
+    highlights: [
+      "Weighted pull-up: +65 × 3, 3, 3, 3, 4 against GZCLP 5 × 3+ at +65. Every set hit 3, so week 5 Sunday is +67.5.",
+      "Upper back row 150 × 6, 6, 6 (planned 140) and single-arm cable row 82 × 6, 6, 8 (planned 71). The plan now starts from what you lifted: 150 and 82 from week 5, building reps.",
+      "Machine crunch and weighted Russian twist were done in place of the decline sit-up and cable push-pull, and seated incline curls 25 × 5 × 3 were added. The plan keeps its core work for now.",
+    ],
+  },
+  "W4-Fri": {
+    date: "2026-12-18",
+    verdict: "ahead",
+    summary: "71 minutes. Meant as a deload, but bench and deadlift both went well over the plan, and the deadlift brought a head rush.",
+    highlights: [
+      "Bench: 135 × 5, then 155 × 5, 5, against the deload 3 × 8 at 105, with the shoulder feeling good.",
+      "Deadlift: 275 × 3, then 295 × 3, 3, 2 against 3 × 3 at 225, past your Nov 6 best of 275 × 3. You felt a head rush up the neck, so weeks 5–6 stay submaximal at 275 and 285 with no AMRAP.",
+      "Weighted pull-up +25 × 8, 8, 8 replaced the bodyweight volume at your request; from week 5 it is 4 × 8 at +25.",
+      "Hammer curl 30s × 7, 7, 7 against 25s for 8–12. Heavy hammer curls have flared the elbow before, so the plan stays at 25s.",
+    ],
+  },
   "W5-Wed": {
     date: "2026-12-16",
     verdict: "mixed",
