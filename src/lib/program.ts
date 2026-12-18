@@ -141,8 +141,8 @@ type Step = [number, number, number];
 const BENCH_VOLUME: Step[] = [[4, 8, 150], [5, 8, 155], [4, 8, 165], [4, 8, 95], [4, 8, 180], [4, 8, 175], [3, 5, 135]];
 /** Wednesday paused bench 4 × 5. Logged 165 × 5, 5, 5, 4 (Nov 18), 170 × 5 × 4 (Nov 25, all sets) and 180 × 5, 5, 5, 4 (Dec 16, 25 lb over the planned 155, last set a rep short and the pauses not held well). A missed set repeats the load, so week 6 is 180 × 5 × 4 again with strict pauses. */
 const PAUSED_BENCH: Step[] = [[4, 5, 165], [4, 5, 170], [4, 5, 175], [3, 5, 135], [4, 5, 155], [4, 5, 180], [3, 5, 145]];
-/** Friday bench heavy 5 × 5+ (last set AMRAP). Logged 185 × 4 × 5 on Nov 20, 10 lb over the plan but a rep short on every set, so 185 repeats. Week 5 (Dec 18, Justin's call): 200 × 3, 3, 3, 3+, +5 lb on his Dec 5 working sets of 195 × 3, 3, 3, 5 (the 205 × 3 that day was a test). */
-const BENCH_HEAVY: Step[] = [[5, 5, 175], [5, 5, 185], [5, 5, 190], [3, 8, 105], [4, 3, 200], [5, 5, 200], [3, 3, 155]];
+/** Friday bench heavy 5 × 5+ (last set AMRAP). Logged 185 × 4 × 5 on Nov 20, 10 lb over the plan but a rep short on every set, so 185 repeats. Week 5 (Dec 18, Justin's call): straight sets at 205 × 3, 3, 3, 3+, the weight of his Dec 5 top triple (205 × 3, then 195 × 3, 3, 3, 5). */
+const BENCH_HEAVY: Step[] = [[5, 5, 175], [5, 5, 185], [5, 5, 190], [3, 8, 105], [4, 3, 205], [5, 5, 200], [3, 3, 155]];
 /** Wednesday squat 5 × 5, the only squat day. Logged 225 × 5, 5 on Nov 25 (25 lb over the plan, 2 of 5 sets), so 225 repeats as a full 5 × 5 before it climbs. */
 const SQUAT: Step[] = [[5, 5, 200], [5, 5, 200], [5, 5, 225], [3, 5, 185], [5, 5, 235], [5, 5, 240], [3, 5, 185]];
 /** Monday deadlift 3 × 8 (GZCLP T2). Logged 225 × 8, 8, 8 on Nov 16; not logged on Nov 23 or Nov 30, so 230 repeats in week 4. */
@@ -360,7 +360,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
             : w >= 6
               ? "You did 175 × 8, 7 on Dec 14 (planned 180 × 8 × 4), then dropped to 135 × 10, 8, 8 after a minor shoulder twinge. The second set came up a rep short, so 175 repeats: 4 × 8. Every set at 8 is the goal; this is the last full volume week before the week 7 test. Shoulder blades pinned, modest arch, stop the exercise if the shoulder pinches."
             : w === 5
-              ? "200 × 3, 3, 3, then a last set of 3+ at 200 (stop with a clean rep left). On Dec 5 your working sets were 195 × 3, 3, 3, 5 after a 205 × 3 test, so this is the next +5 lb. Usual warm-up, no pyramid. Feet planted, glutes on the bench."
+              ? "205 × 3, 3, 3, then a last set of 3+ at 205 (stop with a clean rep left). On Dec 5 you did 205 × 3 once, then 195 × 3, 3, 3, 5; now every set is at 205. Usual warm-up, no pyramid. Feet planted, glutes on the bench."
             : w >= 5
               ? `Back on the original ladder after the week 4 deload: ${w === 5 ? 180 : 185} × 8 × 4. You did 170 × 8 × 4 on Nov 30 (every rep, e1RM 215) and 205 × 3 on Dec 5. Every set at 8 → +5 lb next week; a set at 6–7 repeats the load. Shoulder blades pinned, modest arch.`
             : w === 1
@@ -532,7 +532,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
             w === 4
               ? `Deload week: 3 × 8 at 105, no AMRAP, and only if Monday's 95 felt fine; otherwise 95 again. Wednesday's bench was pushed back, so this is the week's second press. Stop at the first pinch. ${SHOULDER_PRESS_SETUP}`
             : w === 5
-              ? "200 × 3, 3, 3, then a last set of 3+ at 200 (stop with a clean rep left). On Dec 5 your working sets were 195 × 3, 3, 3, 5 after a 205 × 3 test, so this is the next +5 lb. Usual warm-up, no pyramid. Feet planted, glutes on the bench."
+              ? "205 × 3, 3, 3, then a last set of 3+ at 205 (stop with a clean rep left). On Dec 5 you did 205 × 3 once, then 195 × 3, 3, 3, 5; now every set is at 205. Usual warm-up, no pyramid. Feet planted, glutes on the bench."
             : w >= 5
               ? `Back on the original ladder after the week 4 deload: 5 × 5+ at ${w === 5 ? 195 : 200}. You did 185 × 5 × 5 on Nov 27 and 205 × 3 on Dec 5 (e1RM about 225). Last set AMRAP, 1 clean rep left. Every set at 5+ → +5 lb; AMRAP of 8+ → an extra +5. A missed set repeats the load. Feet planted, glutes on the bench.`
             : w === 1
