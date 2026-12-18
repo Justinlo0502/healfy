@@ -6,6 +6,17 @@ export type ProgramLogEntry = { date: string; title: string; changes: string[] }
 
 export const PROGRAM_LOG: ProgramLogEntry[] = [
   {
+    date: "2026-12-18",
+    title: "After Week 5 Mon, before Week 5 Fri",
+    changes: [
+      "Week 6 Monday bench: 175 × 8, 7 on Dec 14 (planned 180) was a set short, so week 6 repeats 175 × 8 × 4 instead of 185.",
+      "Week 6 Monday deadlift stays 240 × 8 × 3: 255 × 6, 3, 4 on Dec 14 was heavier than planned but well short of 8s.",
+      "Week 6 DB press is 45s, a step back up from the 35s × 8, 8, 8 you used on Dec 14 for the shoulder.",
+      "Sunday rows start from what you lifted on Dec 13: upper back row 150 (150 × 6, 6, 6) and single-arm cable row 82 (82 × 6, 6, 8), from week 5.",
+      "Hevy brought in line with the plan: week 5 Fri bench 195 (it still showed 170 with shoulder rehab), week 5 Sun lateral raises 20s, and week 6 Mon, Fri and Sun without the old rehab block.",
+    ],
+  },
+  {
     date: "2026-12-16",
     title: "After Week 5 Wed",
     changes: [
