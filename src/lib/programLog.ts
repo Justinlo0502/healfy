@@ -6,6 +6,15 @@ export type ProgramLogEntry = { date: string; title: string; changes: string[] }
 
 export const PROGRAM_LOG: ProgramLogEntry[] = [
   {
+    date: "2026-12-21",
+    title: "Left shoulder blade winging on overhead press",
+    changes: [
+      "Monday's seated DB press is swapped for a half-kneeling single-arm landmine press in weeks 6 and 7 (3 × 8–10 / side, 2 sets in the test week), after you said the left shoulder blade comes out when you press overhead. The landmine path goes up and forward, which trains the serratus without the overhead position where it wings.",
+      "Serratus wall slides (2 × 10) and push-up plus (1 × 10) go in right before it.",
+      "If the winging keeps up after a few weeks, or comes with pain, numbness or weakness, get it checked by a physio.",
+    ],
+  },
+  {
     date: "2026-12-18",
     title: "After Week 5 Mon, before Week 5 Fri",
     changes: [
