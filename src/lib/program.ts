@@ -209,6 +209,11 @@ const DEAD_BUG = prep("Dead Bug", "Dead Bug", 1, 6, "6 / side",
   "Low back flat on the floor, extend the opposite arm and leg slowly. Bracing practice for heavy pulls.");
 const SCAP_PULLUP = prep("Scapular Pull-up", "Scapular Pull Ups", 1, 8, "8",
   "Hang from the bar, arms straight, pull the shoulder blades down without bending the elbows. Primes the lats right before pull-ups.");
+// Serratus primers for the left shoulder blade winging on overhead pressing (reported Dec 21), right before Monday's press.
+const WALL_SLIDE = prep("Serratus Wall Slide", "Serratus Wall Slide", 2, 10, "10",
+  "Forearms on the wall, pinkies forward, a light lean into it. Slide the arms up into a Y while pushing the wall away, so the shoulder blades wrap forward around the ribs. Ribs down. Stop the rep where the left blade starts to lift off.");
+const PUSH_UP_PLUS = prep("Push-up Plus", "Push Up Plus", 1, 10, "10",
+  "From the top of a push-up (or hands on a bench), keep the elbows locked and push the floor away a little more, so the upper back rounds slightly, hold 1 s, then let the blades come together. Serratus activation.");
 
 // Rotator cuff rehab for the Dec 5 shoulder tweak, first thing on every gym day in the week 4 deload.
 const BAND_EXTERNAL_ROTATION: ProgramExercise = {
@@ -380,7 +385,7 @@ export const PROGRAM_DAYS: ProgramDay[] = [
       },
       {
         name: "Seated DB Shoulder Press", hevyTitle: "Shoulder Press (Dumbbell)", tier: "T2", restSeconds: 120,
-        weeks: [1, 2, 3, 5, 6, 7],
+        weeks: [1, 2, 3, 5],
         rx: (w) => {
           const db = w >= 6 ? 45 : 50;
           return { sets: acc(w), reps: 8, repsLabel: "8–10", weightLb: db, loadLabel: `${db}s` };
@@ -388,6 +393,13 @@ export const PROGRAM_DAYS: ProgramDay[] = [
         cue: (w) => w >= 6
           ? "Bench at 80–90°, back on the pad, elbows slightly forward. You went light with 35s × 8, 8, 8 on Dec 14 after the shoulder twinge (50s × 8, 8, 8 on Nov 30 before the tweak). 45s this week as the step back up: pain-free 3 × 10 → 50s. Stop the set if the shoulder pinches."
           : "Bench at 80–90°, back on the pad, elbows slightly forward. You did 45s × 9, 9, 9 on Nov 16, 50s × 6, 7, 7 on Nov 23, then 50s × 8, 8, 8 on Nov 30. Stay at 50s and build all 3 sets to 10 before going up to 55s.",
+      },
+      {
+        name: "Half-Kneeling Landmine Press", hevyTitle: "Single Arm Landmine Press (Barbell)", tier: "T2", restSeconds: 90,
+        weeks: [6, 7],
+        primer: [WALL_SLIDE, PUSH_UP_PLUS],
+        rx: (w) => ({ sets: acc(w), reps: 8, repsLabel: "8–10 / side", weightLb: null, loadLabel: "bar + 10 lb, pick on the day" }),
+        cue: "Replaces the seated DB press for now: on Dec 21 you said the left shoulder blade comes out (wings) when you press overhead. The landmine path goes up and forward, which trains the serratus without the full overhead position where it wings. Half-kneeling, same-side knee down, glute squeezed, ribs down. Press up and out and finish by reaching the bar forward so the shoulder blade wraps around the ribs. Left side first, and match the right to the left's reps. Watch the left blade: if it pops out, end the set there. If it keeps winging after a few weeks, or you get pain, numbness or weakness, see a physio.",
       },
       {
         name: "Nautilus Rear Delt Fly", hevyTitle: "Nautilus Rear Delt Fly", tier: "T3", restSeconds: 0, superset: "A",
@@ -698,6 +710,8 @@ export const CUSTOM_HEVY_EXERCISES: {
   { title: "Deep Squat Hold", type: "duration", primary_muscle_group: "quadriceps", equipment: "none" },
   { title: "Inchworm", type: "reps_only", primary_muscle_group: "full_body", equipment: "none" },
   { title: "Band External Rotation", type: "reps_only", primary_muscle_group: "shoulders", equipment: "resistance_band" },
+  { title: "Serratus Wall Slide", type: "reps_only", primary_muscle_group: "shoulders", equipment: "none" },
+  { title: "Push Up Plus", type: "reps_only", primary_muscle_group: "shoulders", equipment: "none" },
 ];
 
 // ---------------------------------------------------------------------------
