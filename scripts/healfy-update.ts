@@ -23,12 +23,11 @@ import { BRIEFINGS } from "../src/lib/briefings";
 import { sessionKey } from "../src/lib/sessions";
 import {
   buildSessionReports,
-  isAmrap,
   type ExerciseResult,
   type LoggedSet,
 } from "../src/lib/sessionReport";
 import {
-  PROGRAM_DAYS,
+  GYM_DAYS,
   PROGRAM_START,
   PROGRAM_WEEKS,
   ROUTINE_PREFIX,
@@ -70,25 +69,19 @@ type Proposal = {
 // Progression rules (the "algorithm")
 // ---------------------------------------------------------------------------
 // Taken from the Rules panel on /dashboard/program and the program log:
-//  - T1 AMRAP lifts (Fri bench heavy 5×5+, Fri deadlift 5×3+, Sun weighted
-//    pull-up 5×3+): every set at target reps → next load = load lifted + step
-//    (deadlift 10, pull-up 5, bench 5). A miss on any set repeats the load.
-//    Bench heavy: an AMRAP 3+ reps over target (8+ on 5s) adds an extra 5 lb.
-//  - Fixed-rep compounds (Mon bench 5×8, Mon deadlift 3×8, Wed paused bench 4×5,
-//    Wed squat 5×5): every set at target reps → +5 lb; otherwise repeat.
-//  - Friday bodyweight pull-ups are a rep total with no load: judge by hand.
+//  - GZCLP T1 (Sun bench and weighted pull-up 5×3+, Thu deadlift 5×3) and T2
+//    (Tue bench and bench pull 3×10, Thu split squat 3×8): every set at target →
+//    load lifted + STEP. A miss keeps the load and moves to the next stage:
+//    T1 5×3 → 6×2 → 10×1, T2 3×10 → 3×8 → 3×6.
 //  - Accessories with a rep range: every set at the top of the range → the
 //    smallest jump (2 lb under 40 lb, else 5). Otherwise stay at the load lifted.
 // In every case the load lifted is the new base ("rebase"), because the log
 // shows the athlete usually beats the plan and the ladder follows the lifter.
 // Skipped sessions never advance the ladder.
 
-const T1_STEP: Record<string, number> = {
-  "Squat (Barbell)": 5,
-  "Deadlift (Barbell)": 10,
-  "Pull Up (Weighted)": 2.5,
-  "Bench Press (Barbell)": 5,
-};
+/** GZCLP jump per lift, in lb; anything not listed moves 5. */
+const STEP: Record<string, number> = { "Deadlift (Barbell)": 10, "Pull Up (Weighted)": 2.5 };
+const NEXT_STAGE: Record<string, string> = { "5×3": "6×2", "6×2": "10×1", "3×10": "3×8", "3×8": "3×6" };
 
 function topOfRange(ex: ProgramExercise, week: number): number {
   const label = ex.rx(week).repsLabel;
@@ -134,29 +127,15 @@ function proposeNext(
   let rule: string;
   let reason: string;
 
-  if (ex.tier === "T1" && isAmrap(ex, fromWeek)) {
-    const step = T1_STEP[ex.hevyTitle] ?? 5;
-    const pullTop = ex.hevyTitle === "Pull Up (Weighted)" ? 5 : null;
-    if (pullTop && !(allSets && result.sets.every((s) => s.reps >= pullTop))) {
-      next = lifted;
-      rule = "Weighted pull-up double progression";
-      reason = `${result.sets.map((s) => `${s.lb}×${s.reps}`).join(", ")}: hold the load and build reps. +2.5 lb only once every set reaches ${pullTop}.`;
-    } else if (clean) {
-      const bonus = ex.hevyTitle === "Bench Press (Barbell)" && (result.amrapReps ?? 0) >= result.plannedReps + 3 ? 5 : 0;
-      next = lifted + step + bonus;
-      rule = bonus ? "T1 AMRAP + bench 6+ bonus" : "T1 AMRAP";
-      reason = `${result.sets.map((s) => `${s.lb}×${s.reps}`).join(", ")}: every set reached ${result.plannedReps}+${bonus ? `, AMRAP ${result.amrapReps} adds +5 lb` : ""}. ${lifted} + ${step}${bonus ? " + 5" : ""}.`;
-    } else {
-      next = lifted;
-      rule = "T1 AMRAP miss";
-      reason = `A set fell short of ${result.plannedReps} reps (or a set is missing), so repeat the load.`;
-    }
-  } else if (ex.tier === "T1" || ex.tier === "T2") {
-    next = clean ? lifted + 5 : lifted;
-    rule = clean ? "fixed-rep compound" : "fixed-rep compound miss";
+  if (ex.tier === "T1" || ex.tier === "T2") {
+    const step = STEP[ex.hevyTitle] ?? 5;
+    const stage = `${result.plannedSets}×${result.plannedReps}`;
+    const done = result.sets.map((s) => `${s.lb}×${s.reps}`).join(", ");
+    next = clean ? lifted + step : lifted;
+    rule = clean ? `GZCLP ${ex.tier}` : `GZCLP ${ex.tier} miss`;
     reason = clean
-      ? `All ${result.plannedSets} sets hit ${result.plannedReps}+ at ${lifted} lb, so +5.`
-      : `Not every set reached ${result.plannedReps}, so repeat ${lifted} lb.`;
+      ? `${done}: every set reached ${result.plannedReps}, so +${step}.`
+      : `${done}: short of ${stage}, so keep ${lifted} lb and go to ${NEXT_STAGE[stage] ?? "a reset (T1: 85% of a new 5RM; T2: last 3×10 load + 15–20 lb)"}.`;
   } else {
     const top = topOfRange(ex, fromWeek);
     const atTop = allSets && result.sets.every((s) => s.reps >= top);
@@ -214,7 +193,7 @@ async function main() {
   const today = new Date().toLocaleDateString("en-CA"); // local date, YYYY-MM-DD
   const missed: string[] = [];
   for (let week = 1; week <= PROGRAM_WEEKS; week++)
-    for (const day of PROGRAM_DAYS) {
+    for (const day of GYM_DAYS) {
       const date = dayDate(week, day);
       if (date < today && !bySession.has(sessionKey(week, day.key))) missed.push(`W${week} ${day.key} (${date})`);
     }
@@ -240,8 +219,7 @@ async function main() {
   // is still to come (not logged and not in the past). Skipped sessions don't progress the ladder.
   const proposals: Proposal[] = [];
   const gaps: string[] = [];
-  for (const day of PROGRAM_DAYS) {
-    if (day.repeatsWeekly) continue;
+  for (const day of GYM_DAYS) {
     const last = reports.filter((r) => r.day === day.key).sort((a, b) => b.week - a.week)[0];
     if (!last) continue;
     for (const result of last.results) {
@@ -273,7 +251,7 @@ async function main() {
   const blockStart = new Date(`${PROGRAM_START}T00:00:00Z`);
   const outlook = progress.map((p) => {
     const tracked = TRACKED_LIFTS.find((t) => t.key === p.key)!;
-    const day = PROGRAM_DAYS.find((d) => d.key === tracked.day)!;
+    const day = GYM_DAYS.find((d) => d.key === tracked.day)!;
     const hevyTitle = day.exercises.find((e) => e.name === tracked.exerciseName)!.hevyTitle;
     let before = 0;
     let during = 0;

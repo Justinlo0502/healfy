@@ -1,6 +1,6 @@
-// Pushes the current block (src/lib/program.ts, now Regressive Underload) to
-// Hevy as routines in the block's folder (HEVY_FOLDER_TITLE): one routine per
-// gym day per week (24), plus the Thursday home session once. Creates the
+// Pushes the current block (src/lib/program.ts, now Paddling Season) to Hevy as
+// routines in the block's folder (HEVY_FOLDER_TITLE): one routine per gym day per
+// week (18). Runs, pergs and team practice stay on the website only. Creates the
 // folder and any custom exercises the program needs first. Safe to re-run:
 // routines that already exist (by title) are updated in place, except sessions
 // whose date has passed, so a failed run can be retried.
@@ -20,13 +20,14 @@ import {
 import {
   CUSTOM_HEVY_EXERCISES,
   HEVY_FOLDER_TITLE,
-  PROGRAM_DAYS,
+  GYM_DAYS,
   PROGRAM_NAME,
   PROGRAM_WEEKS,
   cueFor,
   dayDate,
   exercisesFor,
   hevyRoutineTitle,
+  minutesLabel,
   rampLabel,
   restLabel,
   schemeLabel,
@@ -37,7 +38,7 @@ import {
 } from "../src/lib/program";
 
 const DRY_RUN = process.argv.includes("--dry-run");
-// Resume after a Hevy rate-limit: --from-week 6 skips earlier weeks (the Thursday session counts as week 1).
+// Resume after a Hevy rate-limit: --from-week 6 skips earlier weeks.
 const fromWeekArg = process.argv.indexOf("--from-week");
 const FROM_WEEK = fromWeekArg >= 0 ? Number(process.argv[fromWeekArg + 1]) : 1;
 // Only push one weekday, e.g. --day Mon, to keep a small change under Hevy's rate limit.
@@ -134,11 +135,10 @@ function buildPayload(
     ];
   });
 
-  const when = day.repeatsWeekly ? "every Thursday" : `Week ${week} · ${day.key} ${dayDate(week, day)}`;
   return {
     title: hevyRoutineTitle(week, day),
     folder_id: folderId,
-    notes: `${PROGRAM_NAME} · ${when} · ≈${day.minutes} min.${day.paddle ? " Paddle tonight." : ""}`,
+    notes: `${PROGRAM_NAME} · Week ${week} · ${day.key} ${dayDate(week, day)} · ${minutesLabel(day, week)}. ${day.note(week)}`,
     exercises: [...warmup, ...main],
   };
 }
@@ -182,8 +182,7 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   let created = 0;
   for (let week = 1; week <= PROGRAM_WEEKS; week++) {
-    for (const day of PROGRAM_DAYS) {
-      if (day.repeatsWeekly && week > 1) continue;
+    for (const day of GYM_DAYS) {
       if (week < FROM_WEEK) continue;
       if (ONLY_DAY && day.key !== ONLY_DAY) continue;
       const payload = buildPayload(week, day, templates, folderId);
@@ -194,7 +193,7 @@ async function main() {
       }
       if (existing) {
         // Sessions already done keep their routine as logged; everything else is updated in place.
-        if (!day.repeatsWeekly && dayDate(week, day) < today) {
+        if (dayDate(week, day) < today) {
           console.log(`skip (already trained): ${payload.title}`);
           continue;
         }

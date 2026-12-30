@@ -1,4 +1,4 @@
-// Planned-vs-done analysis for Comeback Block sessions. One algorithm, two
+// Planned-vs-done analysis for the current block's gym sessions. One algorithm, two
 // readers: scripts/healfy-update.ts (the `update:` workflow) and the program
 // page, which renders it under each logged session. The plan is the Hevy
 // routine as it stood on the day (the push script never rewrites past
@@ -114,14 +114,14 @@ export type SessionInputs = {
   templates: { title: string; primaryMuscleGroup: string | null }[];
 };
 
-/** One report per Comeback Block session that has a logged workout (the latest workout wins), oldest first. */
+/** One report per session of the block that has a logged workout (the latest workout wins), oldest first. */
 export function buildSessionReports({ workouts: allWorkouts, routines: routineRows, templates }: SessionInputs): Map<string, SessionReport> {
   const muscleOf = new Map(templates.map((t) => [t.title, t.primaryMuscleGroup]));
   const routines = new Map(routineRows.map((r) => [r.title, r]));
   const workouts = [...allWorkouts].sort((a, b) => a.startTime.getTime() - b.startTime.getTime());
   const bySession = new Map<string, { ref: SessionRef; workout: (typeof workouts)[number] }>();
   for (const w of workouts) {
-    const ref = sessionOf(w.title, w.startTime);
+    const ref = sessionOf(w.title);
     if (ref) bySession.set(sessionKey(ref.week, ref.day), { ref, workout: w });
   }
 

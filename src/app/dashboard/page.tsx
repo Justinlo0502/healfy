@@ -10,13 +10,14 @@ import {
   ROUTINE_PREFIX,
   dayDate,
   exercisesFor,
+  minutesLabel,
   schemeLabel,
   type ProgramDay,
 } from "@/lib/program";
 import { completedSessions, sessionKey } from "@/lib/sessions";
 import ActivityListItem from "@/components/ActivityListItem";
 import HevyWorkoutListItem from "@/components/HevyWorkoutListItem";
-import { ArrowRight, CircleCheck, Dumbbell, Moon, Scale, Waves, Zap } from "lucide-react";
+import { ArrowRight, CircleCheck, Dumbbell, Footprints, Moon, Scale, Waves, Zap } from "lucide-react";
 
 // The page an athlete opens before training: the next session with its
 // loads, today's recovery, this week's work, body weight, and what was
@@ -34,6 +35,8 @@ const LOAD_COPY: Record<string, { text: string; className: string }> = {
   high: { text: "Run load is climbing fast", className: "text-warn" },
   danger: { text: "Run load spiked: ease off", className: "text-danger" },
 };
+
+const KIND_ICON = { gym: Dumbbell, run: Footprints, perg: Waves, team: Waves };
 
 type Upcoming = { week: number; day: ProgramDay; date: string };
 
@@ -83,7 +86,7 @@ export default async function DashboardPage() {
       }),
       db.hevyWorkout.findMany({
         where: { athleteId: athlete.id, title: { startsWith: `${ROUTINE_PREFIX} ` } },
-        select: { title: true, startTime: true },
+        select: { title: true },
       }),
       db.hevyWorkout.count({ where: { athleteId: athlete.id, startTime: { gte: weekAgo } } }),
       db.dailyMetric.findFirst({
@@ -105,6 +108,8 @@ export default async function DashboardPage() {
   const upcomingExercises = upcoming
     ? exercisesFor(upcoming.day, upcoming.week).filter((ex) => ex.tier !== "MOBILITY")
     : [];
+
+  const NextIcon = upcoming ? KIND_ICON[upcoming.day.kind] : Dumbbell;
 
   // This week
   const thisWeekRuns = activities.filter((a) => a.startTime >= weekAgo);
@@ -150,7 +155,7 @@ export default async function DashboardPage() {
         >
           <div className="flex items-center justify-between gap-3">
             <p className="flex items-center gap-2 text-sm font-medium text-muted">
-              <Dumbbell className="h-4 w-4" strokeWidth={2.5} aria-hidden />
+              <NextIcon className="h-4 w-4" strokeWidth={2.5} aria-hidden />
               {upcoming ? `Week ${upcoming.week} · ${shortDay(upcoming.date)}` : "Program"}
             </p>
             <Link
@@ -174,12 +179,7 @@ export default async function DashboardPage() {
                 {upcoming.day.title}
               </h2>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted">
-                <span>≈{upcoming.day.minutes} min</span>
-                {upcoming.day.paddle ? (
-                  <span className="inline-flex items-center gap-1 text-warn">
-                    <Waves className="h-3 w-3" strokeWidth={2.5} aria-hidden /> Paddle tonight
-                  </span>
-                ) : null}
+                <span>{minutesLabel(upcoming.day, upcoming.week)}</span>
               </p>
               <ul className="mt-4 divide-y divide-line border-y border-line">
                 {upcomingExercises.map((ex, i) => {

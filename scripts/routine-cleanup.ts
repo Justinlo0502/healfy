@@ -6,18 +6,16 @@
 //      program page and the update report read them as each session's plan).
 //   2. STALE DUPLICATE: a title that exists more than once. The copy Hevy
 //      updated most recently is kept; older copies can show out-of-date weights.
-// The current block's repeating Thursday routine ("RU Thu · …") is never listed
-// as past. Every routine of a finished block (LEGACY_PREFIXES, e.g. the
-// Comeback Block's "CB …") is past.
+// Every routine of a finished block (LEGACY_PREFIXES: "RU …", "CB …") is past.
 //
 //   npx tsx scripts/routine-cleanup.ts
 import "dotenv/config";
 import { listAllRoutines, type HevyRoutineDto } from "../src/lib/hevy";
-import { PROGRAM_DAYS, ROUTINE_PREFIX, dayDate } from "../src/lib/program";
+import { GYM_DAYS, ROUTINE_PREFIX, dayDate } from "../src/lib/program";
 
 /** Routine prefixes of finished blocks: all of their routines are past. */
-const LEGACY_PREFIXES = ["CB "];
-const GYM_TITLE = new RegExp(`^${ROUTINE_PREFIX} W([0-9]+) (Mon|Wed|Fri|Sun)\\b`);
+const LEGACY_PREFIXES = ["RU ", "CB "];
+const GYM_TITLE = new RegExp(`^${ROUTINE_PREFIX} W([0-9]+) (${GYM_DAYS.map((d) => d.key).join("|")})\\b`);
 
 async function main() {
   const today = new Date().toLocaleDateString("en-CA"); // local date, YYYY-MM-DD
@@ -30,7 +28,7 @@ async function main() {
   const isPast = (title: string) => {
     if (LEGACY_PREFIXES.some((p) => title.startsWith(p))) return true;
     const m = GYM_TITLE.exec(title);
-    const day = m && PROGRAM_DAYS.find((d) => d.key === m[2]);
+    const day = m && GYM_DAYS.find((d) => d.key === m[2]);
     return Boolean(day) && dayDate(Number(m![1]), day!) < today;
   };
 
