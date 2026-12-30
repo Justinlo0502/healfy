@@ -7,6 +7,8 @@ export const TIER_STYLE: Record<Tier, string> = {
   ELBOW: "bg-warn-bg text-warn",
   CORE: "bg-good-bg text-good",
   MOBILITY: "border-[1.5px] border-dashed border-accent2 text-accent2",
+  EASY: "bg-good-bg text-good",
+  HARD: "bg-warn-bg text-warn",
 };
 
 export const TIER_LABEL: Record<Tier, string> = {
@@ -16,4 +18,6 @@ export const TIER_LABEL: Record<Tier, string> = {
   ELBOW: "ELBOW",
   CORE: "CORE",
   MOBILITY: "MOBIL",
+  EASY: "EASY",
+  HARD: "HARD",
 };

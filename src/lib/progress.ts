@@ -1,14 +1,12 @@
-// Expected vs actual estimated 1RM across the current block (Regressive
-// Underload). Pure calculations over the program definition and synced Hevy
-// workouts.
+// Expected vs actual estimated 1RM across the current block (Paddling Season).
+// Pure calculations over the program definition and synced Hevy workouts.
 //
-// "Expected" is what the ORIGINAL (Nov 15) prescription implies if you only hit
+// "Expected" is what the ORIGINAL (Dec 29) prescription implies if you only hit
 // the minimum reps at the planned load: Epley(baseline load, baseline reps).
 // Beating it means ahead of schedule. The baseline is frozen here on purpose:
 // when the live plan in program.ts is revised after a session, the expectation
 // must not move with it, or the page could never show over- or
-// under-performance. Weeks 6 and 7 have no baseline (null): it is shown but not
-// compared, and it does not move the end-of-block pace.
+// under-performance. A null baseline means the week is shown but not compared.
 
 import { PROGRAM_DAYS, PROGRAM_WEEKS, ROUTINE_PREFIX, type DayKey } from "@/lib/program";
 import { epley1RM, type HevyWorkoutRow } from "@/lib/hevyInsights";
@@ -22,15 +20,15 @@ type TrackedLift = {
   exerciseName: string;
   /** Reps per set the baseline load was prescribed for. */
   baselineReps: number;
-  /** Planned load per week as of Nov 15; null = not compared. */
+  /** Planned load per week as of Dec 29, 2026; null = not compared. */
   baselineLb: (number | null)[];
 };
 
 export const TRACKED_LIFTS: TrackedLift[] = [
-  { key: "bench", label: "Bench Press", day: "Fri", exerciseName: "Bench Press · heavy", baselineReps: 5, baselineLb: [175, 180, 185, 185, 190, null] },
-  { key: "squat", label: "Back Squat", day: "Wed", exerciseName: "Back Squat", baselineReps: 5, baselineLb: [200, 205, 210, 215, 220, null] },
-  { key: "deadlift", label: "Deadlift", day: "Fri", exerciseName: "Deadlift · heavy", baselineReps: 3, baselineLb: [255, 265, 270, 275, 280, null] },
-  { key: "pullup", label: "Weighted Pull-up (added load)", day: "Sun", exerciseName: "Weighted Pull-up", baselineReps: 3, baselineLb: [65, 70, 75, 75, 80, null] },
+  { key: "bench", label: "Bench Press", day: "Sun", exerciseName: "Bench Press · heavy", baselineReps: 3, baselineLb: [195, 200, 205, 210, 215, 220] },
+  { key: "pullup", label: "Weighted Pull-up (added load)", day: "Sun", exerciseName: "Weighted Pull-up", baselineReps: 3, baselineLb: [67.5, 70, 72.5, 75, 77.5, 80] },
+  { key: "deadlift", label: "Deadlift", day: "Thu", exerciseName: "Deadlift", baselineReps: 3, baselineLb: [235, 245, 255, 265, 275, 285] },
+  { key: "benchPull", label: "Bench Pull", day: "Tue", exerciseName: "Bench Pull", baselineReps: 10, baselineLb: [120, 125, 130, 135, 140, 145] },
 ];
 
 export type ProgressRow = {
@@ -42,7 +40,7 @@ export type ProgressRow = {
   plannedRepsLabel: string | null;
   /** Reps the frozen baseline load was prescribed for. */
   baselineReps: number;
-  /** Original Nov 15 load the expectation is based on. */
+  /** Original Dec 29 load the expectation is based on. */
   baselineLb: number | null;
   expected1RM: number | null;
   actualTop: { weightLb: number; reps: number } | null;

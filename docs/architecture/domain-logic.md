@@ -65,7 +65,7 @@ flowchart TD
   class DB store
 ```
 
-Not drawn: `archive/comebackBriefings.ts` and `archive/comebackLog.ts` (the previous Comeback block, type-importing `briefings` and `programLog`).
+Not drawn: the `archive/` files (briefings and logs of the earlier Comeback and Regressive Underload blocks, type-importing `briefings` and `programLog`).
 
 Who consumes the layer (verified by import):
 
@@ -97,7 +97,7 @@ flowchart LR
     PL["programLog.ts<br/>PROGRAM_LOG"]
   end
 
-  SO["sessions.ts sessionOf()<br/>regex RU Wn Day on title"]
+  SO["sessions.ts sessionOf()<br/>regex PS Wn Day on title"]
   AN["sessionReport.ts analyse()<br/>planned vs logged per exercise"]
   BSR["sessionReport.ts<br/>buildSessionReports()"]
   EP["hevyInsights.ts<br/>epley1RM(kg, reps)"]
@@ -141,7 +141,7 @@ flowchart LR
 
 How it works:
 
-1. **Session identification.** `sessionOf(title, startTime)` in [sessions.ts](../../src/lib/sessions.ts) matches workout titles against `^RU W(\d+) (Mon|Wed|Fri|Sun)` (`RU` is `ROUTINE_PREFIX`). Thursday home sessions match `^RU Thu` and derive the week from the date with `weekForDate`. The title convention is the join key between Hevy and the program: `push-program.ts` writes routines with titles built by `hevyRoutineTitle(week, day)`, the athlete starts that routine in Hevy, and the resulting workout inherits the title. `sessionKey` makes `W<week>-<Day>` strings used for `BRIEFINGS` lookup and completion check marks.
+1. **Session identification.** `sessionOf(title)` in [sessions.ts](../../src/lib/sessions.ts) matches workout titles against `^PS W(\d+) (Tue|Thu|Sun)` (`PS` is `ROUTINE_PREFIX`, the days come from `GYM_DAYS`). The title convention is the join key between Hevy and the program: `push-program.ts` writes routines with titles built by `hevyRoutineTitle(week, day)`, the athlete starts that routine in Hevy, and the resulting workout inherits the title. `sessionKey` makes `W<week>-<Day>` strings used for `BRIEFINGS` lookup and completion check marks.
 2. **Planned vs done.** `buildSessionReports` sorts workouts by start time, keys them by session (the latest workout wins), finds the matching `HevyRoutine` row by title and treats it as "the plan as it stood on the day". This is subtle and deliberate: the push script never updates routines for sessions already past, so the DB copy is frozen even if `program.ts` is later revised. If no routine row exists it falls back to the current program.
 3. **Grading.** `analyse()` compares working sets (non-warmup, with reps, duration or distance) against the planned sets and assigns a status: `not-done` (no sets), `short` (fewer sets, or any rep or load below plan, load tolerance 0.5 lb), `exceeded` (any set more than 0.5 lb above plan) or `hit`. An exercise whose rep label ends in `+` is an AMRAP and `amrapReps` is the last set's reps.
 4. **Substitutions.** Dropped (planned, no sets) and added (logged, unplanned) moves are paired by `primaryMuscleGroup` from `HevyExerciseTemplate`; leftovers are `extras`.
@@ -170,12 +170,12 @@ How it works:
 
 ## `program.ts`: the single source of truth for the block
 
-[src/lib/program.ts](../../src/lib/program.ts) defines the current block ("Regressive Underload", starts 2026-11-16, 7 weeks, week 7 is the test week, routine prefix `RU`, Hevy folder `Regressive Underload`). It is dependency-free so `scripts/push-program.ts` can import it with a plain relative path, and the program page renders the same data.
+[src/lib/program.ts](../../src/lib/program.ts) defines the current block ("Paddling Season", starts 2027-01-04, 6 weeks, weeks 1 and 2 ease in, routine prefix `PS`, Hevy folder `Paddling Season`). It is dependency-free so `scripts/push-program.ts` can import it with a plain relative path, and the program page renders the same data.
 
 Structure:
 
-- **Days.** `DayKey` is Mon, Wed, Thu, Fri, Sun. `PROGRAM_DAYS` is an array of `ProgramDay`, each with `ProgramExercise` entries (name, `hevyTitle` that must match a Hevy template, `tier` T1/T2/T3/ELBOW/CORE/MOBILITY, `restSeconds`, `rx(week)` function, `cue`, optional `ramp`, `primer`, `superset`, `weeks`).
-- **Ladders.** Per-lift arrays of `Step = [sets, reps, lb]` indexed by week 1 to 7: `BENCH_VOLUME` (Monday, 4 to 5 x 8), `PAUSED_BENCH` (Wednesday, 4 x 5), `BENCH_HEAVY` (Friday, 5 x 5+, last set AMRAP), `SQUAT` (Wednesday, 5 x 5), `DEADLIFT_VOLUME` and `DEADLIFT_HEAVY`, `PULLUP_HEAVY` (added load), and `PULLUP_VOLUME` (`{total, size, sets}` rep-total targets for the bodyweight pull-up test). The doc comments on each ladder record the logged sessions that justified the current values and the rule used (for example "+5 lb after a week where every set hit 8, otherwise repeat"). Future-week values are projections that the update workflow resets from the last log.
+- **Days.** `DayKey` is every day of the week, and `kind` is `gym`, `run`, `perg` or `team`. Only `GYM_DAYS` (Tue, Thu, Sun) are pushed to Hevy and matched to logs. `PROGRAM_DAYS` is an array of `ProgramDay`, each with `ProgramExercise` entries (name, `hevyTitle` that must match a Hevy template, `tier` T1/T2/T3/ELBOW/CORE/MOBILITY/EASY/HARD, `restSeconds`, `rx(week)` function, `cue`, optional `ramp`, `primer`, `superset`, `weeks`).
+- **Ladders.** Per-lift arrays of `Step = [sets, reps, lb]` indexed by week 1 to 6: `BENCH_HEAVY` and `PULLUP_HEAVY` (Sunday, 5 x 3+), `BENCH_VOLUME` and `BENCH_PULL` (Tuesday, 3 x 10), `DEADLIFT` (Thursday, 5 x 3) and `SPLIT_SQUAT` (Thursday, 3 x 8). They follow GZCLP. The doc comments on each ladder record the logged sessions behind the starting values. Future-week values assume no misses, and the update workflow resets them from the last log.
 - **Helpers.** `exercisesFor(day, week)` filters week-limited exercises, `warmupSets` builds ramps, `dayDate(week, day)` and `weekForDate(iso)` convert between calendar and block week, `hevyRoutineTitle(week, day)` builds the title that `sessions.ts` later parses, `schemeLabel` and `cueFor` format text, and `CUSTOM_HEVY_EXERCISES` lists templates that `push-program.ts` must create first.
 - **Companions.** [briefings.ts](../../src/lib/briefings.ts) (`BRIEFINGS`, keyed `W<week>-<Day>` with `date`, `verdict`, `summary`, `highlights`) and [programLog.ts](../../src/lib/programLog.ts) (`PROGRAM_LOG`, a changelog of program revisions) are plain TypeScript data edited by the skill. They are source files, so changes ship through git and a Vercel deploy, not the database.
 

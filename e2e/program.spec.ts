@@ -12,14 +12,14 @@ test("logged sessions show planned and done side by side in each exercise row", 
   await page.goto("/dashboard/program");
   await page.getByRole("tab", { name: /^Week 1/ }).click();
 
-  const monday = page.locator("article", { hasText: "Mon ·" }).filter({ visible: true }).first();
-  const report = monday.getByRole("region", { name: "Planned versus done" });
-  // A new block starts with nothing logged; the check applies once Week 1 Monday is in Hevy.
-  test.skip((await report.count()) === 0, "Week 1 Monday of the current block is not logged yet");
+  const thursday = page.locator("article", { hasText: "Thu ·" }).filter({ visible: true }).first();
+  const report = thursday.getByRole("region", { name: "Planned versus done" });
+  // A new block starts with nothing logged; the check applies once Week 1 Thursday is in Hevy.
+  test.skip((await report.count()) === 0, "Week 1 Thursday of the current block is not logged yet");
   await expect(report).toBeVisible();
 
   // The summary strip sits under the exercise rows, and the rows are not repeated inside the report.
-  const rows = monday.locator("li[data-exercise]");
+  const rows = thursday.locator("li[data-exercise]");
   expect(await rows.count()).toBeGreaterThan(0);
   const lastRow = await rows.last().boundingBox();
   const strip = await report.boundingBox();
@@ -29,7 +29,7 @@ test("logged sessions show planned and done side by side in each exercise row", 
   await expect(report.locator("li[data-exercise]")).toHaveCount(0);
 
   // Every row with a result carries the planned scheme and the done sets together.
-  const withDone = monday.locator('li[data-exercise]:has([data-cell="done"] span.font-mono)');
+  const withDone = thursday.locator('li[data-exercise]:has([data-cell="done"] span.font-mono)');
   expect(await withDone.count()).toBeGreaterThan(0);
   const first = withDone.first();
   const planned = first.locator('[data-cell="planned"]');
@@ -50,9 +50,9 @@ test("logged sessions show planned and done side by side in each exercise row", 
     expect(dBox.y).toBeGreaterThan(pBox.y + pBox.height - 1);
   }
 
-  // Compact: Week 1 Monday used to be 1307px (desktop) / 2402px (mobile) before cues and the brief collapsed.
-  const height = (await monday.boundingBox())!.height;
-  expect(height).toBeLessThan(testInfo.project.name === "desktop" ? 780 : 1350);
+  // Compact: cues and the brief are collapsed, so the card stays within a budget per exercise row.
+  const height = (await thursday.boundingBox())!.height;
+  expect(height / (await rows.count())).toBeLessThan(testInfo.project.name === "desktop" ? 110 : 190);
 
   // No horizontal page scroll, and nothing in the card spills out sideways.
   const overflow = await page.evaluate(() => {
@@ -60,12 +60,12 @@ test("logged sessions show planned and done side by side in each exercise row", 
     return el.scrollWidth - el.clientWidth;
   });
   expect(overflow).toBeLessThanOrEqual(0);
-  const cardBox = (await monday.boundingBox())!;
-  for (const chip of await monday.locator('[data-cell="done"] span.font-mono').all()) {
+  const cardBox = (await thursday.boundingBox())!;
+  for (const chip of await thursday.locator('[data-cell="done"] span.font-mono').all()) {
     const b = (await chip.boundingBox())!;
     expect(b.x + b.width).toBeLessThanOrEqual(cardBox.x + cardBox.width + 1);
   }
-  await monday.screenshot({ path: testInfo.outputPath(`week1-mon-${testInfo.project.name}.png`) });
+  await thursday.screenshot({ path: testInfo.outputPath(`week1-thu-${testInfo.project.name}.png`) });
 });
 
 test("logged cards hide coaching cues behind one toggle and collapse the brief", async ({ page }, testInfo) => {
@@ -76,7 +76,7 @@ test("logged cards hide coaching cues behind one toggle and collapse the brief",
 
   const toggle = sunday.getByRole("checkbox", { name: /cues/i });
   await expect(toggle).toHaveCount(1);
-  const cue = sunday.getByText(/^Superset with the single-arm row/);
+  const cue = sunday.getByText(/^Superset with the lateral raise/);
   const warmup = sunday.getByText(/^Warm-up/);
   const ramp = sunday.getByText(/^Ramp:/).first();
   const before = sunday.getByText(/^Before this:/).first();
@@ -102,18 +102,19 @@ test("logged cards hide coaching cues behind one toggle and collapse the brief",
   await page.keyboard.press("Space");
   await expect(cue).toBeVisible();
 
-  // The brief is a closed <details>; opening it reveals the highlights.
+  // The brief is a closed <details>; opening it reveals the highlights. It is written after the session is logged.
   const brief = sunday.locator("details", { hasText: "Brief" });
-  await expect(brief).toHaveCount(1);
-  await expect(brief.locator("summary")).toContainText(/Brief · \d{4}-\d{2}-\d{2} · \d+ notes?/);
-  expect(await brief.evaluate((d: HTMLDetailsElement) => d.open)).toBe(false);
-  await expect(brief.locator("li").first()).toBeHidden();
-  await brief.locator("summary").click();
-  await expect(brief.locator("li").first()).toBeVisible();
+  if ((await brief.count()) > 0) {
+    await expect(brief.locator("summary")).toContainText(/Brief · \d{4}-\d{2}-\d{2} · \d+ notes?/);
+    expect(await brief.evaluate((d: HTMLDetailsElement) => d.open)).toBe(false);
+    await expect(brief.locator("li").first()).toBeHidden();
+    await brief.locator("summary").click();
+    await expect(brief.locator("li").first()).toBeVisible();
+  }
 
   // Done column is visibly separated from the planned column on desktop.
   if (testInfo.project.name === "desktop") {
-    const row = sunday.locator('li[data-exercise="Single Arm Cable Row"], li[data-exercise]:has-text("Single-Arm Cable Row")').first();
+    const row = sunday.locator('li[data-exercise="Lateral Raise (Dumbbell)"]').first();
     const p = (await row.locator('[data-cell="planned"]').boundingBox())!;
     const d = (await row.locator('[data-cell="done"] > div').first().boundingBox())!;
     expect(d.x - (p.x + p.width)).toBeGreaterThanOrEqual(20);
@@ -123,9 +124,9 @@ test("logged cards hide coaching cues behind one toggle and collapse the brief",
 test("moves logged outside the plan use the same grid, one line each on desktop", async ({ page }, testInfo) => {
   await page.goto("/dashboard/program");
   await page.getByRole("tab", { name: /^Week 1/ }).click();
-  const card = page.locator("article", { hasText: "Wed ·" }).filter({ visible: true }).first();
+  const card = page.locator("article", { hasText: "Tue ·" }).filter({ visible: true }).first();
   const loose = card.locator("li[data-loose]");
-  test.skip((await loose.count()) === 0, "Week 1 Wednesday has no extra logged moves");
+  test.skip((await loose.count()) === 0, "Week 1 Tuesday has no extra logged moves");
   await expect(card.getByText("Also in the logged routine")).toBeVisible();
   // They are not planned rows, so they never count as `data-exercise`.
   await expect(card.locator("li[data-exercise][data-loose]")).toHaveCount(0);
@@ -154,7 +155,7 @@ test("set chips are compact and logged cards fit the phone width", async ({ page
   await page.goto("/dashboard/program");
   for (const week of [1, 2]) {
     await page.getByRole("tab", { name: new RegExp(`^Week ${week}`) }).click();
-    for (const day of ["Mon", "Wed", "Fri", "Sun"]) {
+    for (const day of ["Tue", "Thu", "Sun"]) {
       const card = page.locator("article", { hasText: `${day} ·` }).filter({ visible: true }).first();
       if ((await card.getByRole("region", { name: "Planned versus done" }).count()) === 0) continue;
       const box = (await card.boundingBox())!;
@@ -191,9 +192,20 @@ test("sessions that are not logged yet have no report", async ({ page }) => {
   await expect(page.locator("li[data-exercise]").filter({ visible: true })).toHaveCount(0);
 
   // Unlogged cards show their cues and have no toggle.
-  const card = page.locator("article", { hasText: "Mon ·" }).filter({ visible: true }).first();
+  const card = page.locator("article", { hasText: "Thu ·" }).filter({ visible: true }).first();
   await expect(card.getByRole("checkbox")).toHaveCount(0);
   await expect(card.getByText(/^Warm-up/)).toBeVisible();
   await expect(card.getByText(/^Ramp:/).first()).toBeVisible();
   await expect(card.locator("li p.text-muted").first()).toBeVisible();
+});
+
+test("run, perg and team days show their time or scheme and no ramp or warm-up", async ({ page }) => {
+  await page.goto("/dashboard/program");
+  await page.getByRole("tab", { name: /^Week 1/ }).click();
+  const card = (day: string) => page.locator("article", { hasText: `${day} ·` }).filter({ visible: true }).first();
+  await expect(card("Mon").getByText("20 min", { exact: true })).toBeVisible();
+  await expect(card("Wed").getByText("3 × 4 min", { exact: true })).toBeVisible();
+  await expect(card("Fri").getByText("20 min", { exact: true })).toBeVisible();
+  await expect(card("Sat").getByText("Team-led", { exact: true }).first()).toBeVisible();
+  for (const day of ["Mon", "Wed", "Fri", "Sat"]) await expect(card(day).getByText(/^(Ramp:|Warm-up \()/)).toHaveCount(0);
 });

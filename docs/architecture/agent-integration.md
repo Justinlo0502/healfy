@@ -90,7 +90,7 @@ flowchart TD
   PP -->|"hevyRoutine create, update"| PG
   CC -->|"npx tsx scripts/routine-cleanup.ts"| RC["scripts/routine-cleanup.ts<br/>GET /v1/routines, read only"]
   RC -->|"checklist"| H1["Human deletes stale routines<br/>in Hevy app, no DELETE endpoint"]
-  HAPI -->|"routines appear in app"| L["User lifts<br/>starts routine RU Wn Day"]
+  HAPI -->|"routines appear in app"| L["User lifts<br/>starts routine PS Wn Day"]
   L -->|"workout logged in Hevy"| HAPI
   HAPI -.->|"next sync, cron 03:20 or update:"| PG
   BR -.->|"git commit and deploy, manual, UNCLEAR"| SITE["Vercel site<br/>/dashboard/program"]
@@ -121,7 +121,7 @@ Step by step, following the nine sections of the skill:
 8. **Clean up (human).** `routine-cleanup.ts` lists past-dated and stale duplicate routines; the human deletes them by hand since `DELETE /v1/routines/:id` returns 404.
 9. **Reply.** A short summary in a fixed order. The checkmarks on `/dashboard/program` need no step: the page derives them from logged Hevy workouts.
 
-Where the loop closes: the user lifts from the pushed routines in the Hevy app, the workout title carries the `RU W<n> <Day>` prefix, and the next sync pulls it into `HevyWorkout`, where [sessions.ts](../../src/lib/sessions.ts) recognises it (see [domain-logic.md](./domain-logic.md)). One known data caveat: failed single attempts are logged by Hevy as completed reps, so a "PR" has to be confirmed with the athlete rather than trusted from the data alone.
+Where the loop closes: the user lifts from the pushed routines in the Hevy app, the workout title carries the `PS W<n> <Day>` prefix, and the next sync pulls it into `HevyWorkout`, where [sessions.ts](../../src/lib/sessions.ts) recognises it (see [domain-logic.md](./domain-logic.md)). One known data caveat: failed single attempts are logged by Hevy as completed reps, so a "PR" has to be confirmed with the athlete rather than trusted from the data alone.
 
 What is **not** automated: git commit, push and deployment. The skill contains no git step; the history shows commits like "Brief W2 Wed/Fri and set week 3+ loads", so the changes are committed, but whether by hand or by an ad-hoc request is UNCLEAR from the repo.
 

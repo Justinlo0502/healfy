@@ -85,7 +85,7 @@ export default async function ProgressPage() {
                   <tr key={r.week}>
                     <td className="border-b border-line py-2 pr-3 font-sans">W{r.week}</td>
                     <td className="border-b border-line py-2 pr-3">
-                      {r.baselineLb != null ? `${r.baselineLb.toFixed(2)} × ${r.baselineReps}` : "deload"}
+                      {r.baselineLb != null ? `${r.baselineLb.toFixed(2)} × ${r.baselineReps}` : "—"}
                     </td>
                     <td className="border-b border-line py-2 pr-3">
                       {r.plannedLoadLb != null ? `${r.plannedLoadLb.toFixed(2)} × ${r.plannedRepsLabel ?? "—"}` : "—"}
@@ -108,8 +108,8 @@ export default async function ProgressPage() {
             </table>
           </div>
           <p className="mt-2 text-xs text-muted">
-            Expected is the Epley estimate from the original Nov 15 plan at the minimum reps and does not move when loads
-            are revised. Actual is your best set of 10 reps or fewer that session. The deload week is not compared.
+            Expected is the Epley estimate from the original Dec 29 plan at the minimum reps and does not move when loads
+            are revised. Actual is your best set of 10 reps or fewer that session.
           </p>
           </details>
         </section>

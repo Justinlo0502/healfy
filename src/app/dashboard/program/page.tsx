@@ -13,30 +13,33 @@ import {
   cueFor,
   dayDate,
   exercisesFor,
+  minutesLabel,
   rampLabel,
   restLabel,
   schemeLabel,
   supersetPosition,
   weekForDate,
+  type DayKey,
   type ProgramDay,
 } from "@/lib/program";
-import { CalendarDays, CircleCheck, Waves } from "lucide-react";
+import { CalendarDays, CircleCheck } from "lucide-react";
 import SessionReport, { DoneCell, LOGGED_DONE_CELL_CLASS, LOGGED_ROW_CLASS } from "./SessionReport";
 import WeekTabs from "./WeekTabs";
 import { TIER_LABEL, TIER_STYLE } from "./tiers";
 
-// The current 7-week lifting program, rendered from src/lib/program.ts —
-// the same definition scripts/push-program.ts pushes to Hevy.
+// The current 6-week block, rendered from src/lib/program.ts — the same
+// definition scripts/push-program.ts pushes to Hevy.
 
-const WEEK_STRIP: { day: string; text: string; paddle?: boolean; home?: boolean; rest?: boolean }[] = [
-  { day: "Mon", text: "Bench volume · Deadlift volume · DB press", paddle: true },
-  { day: "Tue", text: "Off", rest: true },
-  { day: "Wed", text: "Paused bench · Squat · Incline", paddle: true },
-  { day: "Thu", text: "Home mobility + elbow", home: true },
-  { day: "Fri", text: "Bench heavy · Deadlift heavy · Pull-up volume" },
-  { day: "Sat", text: "Off", rest: true },
-  { day: "Sun", text: "Weighted pull-up · Rows · Shoulders · Core" },
+const WEEK_STRIP: { day: DayKey; text: string; effort: "Easy" | "Medium" | "Hard" }[] = [
+  { day: "Mon", text: "Easy run", effort: "Easy" },
+  { day: "Tue", text: "Afterburn: pool, bench, bench pull", effort: "Medium" },
+  { day: "Wed", text: "Main perg", effort: "Hard" },
+  { day: "Thu", text: "Gym: deadlift, split squat, shoulder prehab", effort: "Medium" },
+  { day: "Fri", text: "Easy perg", effort: "Easy" },
+  { day: "Sat", text: "Team: endurance circuit, pool", effort: "Hard" },
+  { day: "Sun", text: "Gym: heavy bench, weighted pull-up", effort: "Medium" },
 ];
+const EFFORT_STYLE = { Easy: "text-good", Medium: "text-muted", Hard: "text-warn" };
 
 function shortDate(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -89,11 +92,6 @@ function DayCard({
               />
             ) : null}
             {day.title}
-            {day.paddle ? (
-              <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-warn-bg px-2 py-0.5 align-middle font-sans text-[11px] font-semibold text-warn">
-                <Waves className="h-3 w-3" strokeWidth={2.5} /> Paddle tonight
-              </span>
-            ) : null}
           </h3>
         </div>
         <div className="flex items-center gap-3">
@@ -105,7 +103,7 @@ function DayCard({
               <span className="hidden group-has-[.cue-toggle:checked]/card:inline">Hide cues</span>
             </label>
           ) : null}
-          <p className="font-mono text-xs text-muted">≈{day.minutes} min</p>
+          <p className="font-mono text-xs text-muted">{minutesLabel(day, week)}</p>
         </div>
       </div>
 
@@ -246,14 +244,12 @@ export default async function ProgramPage() {
       {/* Hero */}
       <div className="gradient-accent relative overflow-hidden rounded-3xl p-6 text-accent-foreground shadow-card sm:p-8">
         <p className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide opacity-80">
-          <CalendarDays className="h-4 w-4" strokeWidth={2.5} /> 7-week block · Nov 16 – Jan 3, 2027
+          <CalendarDays className="h-4 w-4" strokeWidth={2.5} /> {PROGRAM_WEEKS}-week block · Jan 4 – Feb 14, 2027
         </p>
         <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">{PROGRAM_NAME}</h1>
         <p className="mt-2 max-w-2xl text-sm opacity-90">
-          The volume block after the Comeback Block. Bench runs 3× a week, always first: 4 × 8 Monday, paused
-          bench Wednesday, 5 × 5+ Friday, in the day order from Zourdos et al. (2016). Deadlift twice (GZCLP&apos;s heavy and
-          light pair), squat once, and Friday pull-ups train for the AMRAP test. Weeks 1–6 build, and week 7
-          (Dec 28 – Jan 3) is the test week: 3RM bench and pull-up AMRAP. You take the deload week after.
+          Lifting that fits around the boat: three gym mornings, two pergs, one run and team practice. Hard days are
+          Wednesday and Saturday, and every other day is set up to leave you fresh for them.
         </p>
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs opacity-90">
           <span>{currentWeek
@@ -261,10 +257,7 @@ export default async function ProgramPage() {
             : weekNow === 0
               ? `Starts Mon, ${shortDate(PROGRAM_START)}`
               : "Block complete"}</span>
-          <span>4 gym days + 1 home day</span>
-          <span>Bench 3× a week</span>
-          <span>65–75 min per session</span>
-          <span>Week 7 test week</span>
+          <span>Weeks 1–2 ease in</span>
         </div>
       </div>
 
@@ -273,26 +266,13 @@ export default async function ProgramPage() {
         <h2 className="text-sm font-semibold text-muted">Every week looks like this</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-7">
           {WEEK_STRIP.map((d) => (
-            <div
-              key={d.day}
-              className={`min-w-0 rounded-xl px-3 py-2.5 ${
-                d.rest
-                  ? "border border-dashed border-line text-muted"
-                  : d.home
-                    ? "bg-good-bg"
-                    : "border border-line bg-surface shadow-card"
-              }`}
-            >
+            <div key={d.day} className="min-w-0 rounded-xl border border-line bg-surface px-3 py-2.5 shadow-card">
               <p className="font-mono text-xs font-semibold">{d.day.toUpperCase()}</p>
               <p className="mt-1 text-[13px] leading-snug">{d.text}</p>
-              {d.paddle ? <p className="mt-1.5 font-mono text-[11px] text-accent">paddle pm</p> : null}
+              <p className={`mt-1.5 font-mono text-[11px] ${EFFORT_STYLE[d.effort]}`}>{d.effort}</p>
             </div>
           ))}
         </div>
-        <p className="text-[13px] text-muted">
-          The heavy deadlift and both pull-up days avoid paddling nights. Monday&apos;s deadlift is the light one, with
-          reps in reserve before the boat. Sunday has no bench, so Monday&apos;s bench volume starts fresh.
-        </p>
       </section>
 
       {/* Weeks */}
@@ -308,152 +288,44 @@ export default async function ProgramPage() {
         <Panel title="How weights move">
           <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
             <li>
-              <b>One rule per lift.</b> Monday bench is 4 × 8 all block. When every set hits 8, add 5 lb next week,
-              otherwise repeat. Weeks 1–6 build and week 7 is the test week.
+              <b>Main lifts follow GZCLP.</b> Hit every rep and the weight goes up next week: +5 lb on bench, bench pull
+              and split squat, +10 lb on the deadlift, +2.5 lb on weighted pull-ups.
             </li>
             <li>
-              <b>Bench, 3 days.</b> Monday 4 × 8 at 150 → 180. Wednesday paused bench 4 × 5 at 165 → 175. Friday
-              5 × 5+ at 175 → 195, with the last set AMRAP. An AMRAP of 8+ adds an extra 5 lb.
+              <b>Miss a rep and the weight stays</b>, with the next set scheme. T1 goes 5 × 3 → 6 × 2 → 10 × 1. T2 goes
+              3 × 10 → 3 × 8 → 3 × 6. The loads shown for later weeks assume no misses, so expect a scheme change or two
+              by week 4 or 5.
             </li>
             <li>
-              <b>Heavy deadlift (GZCLP T1):</b> Friday 5 × 3+. Every set at target: +10 lb on the deadlift. A missed
-              set repeats the weight.
-            </li>
-            <li>
-              <b>Weighted pull-up (Sunday):</b> double progression in a 4–5 rep range, one step a week. 5 × 4 at +62.5, 5 × 5 at +62.5,
-              then +2.5 lb and 5 × 4 at +65, then 5 × 5 at +65. The load only moves every second week.
-            </li>
-            <li>
-              <b>Fixed-rep days:</b> Monday deadlift 3 × 8, Wednesday squat 5 × 5, Monday bench, paused bench. Every set
-              at target → +5 lb next week, otherwise repeat.
-            </li>
-            <li>
-              <b>Friday pull-ups:</b> one max set, then sets of 6–7 with 90 s rest until the weekly rep total: 40 / 45 /
-              50 / 55 / 60 / 65. Week 7 Friday is a single max set (the AMRAP test) plus the bench 3RM.
-            </li>
-            <li>
-              <b>Accessories:</b> stay inside the rep range. When every set reaches the top of the range, move up by
-              the smallest jump available.
+              <b>Accessories:</b> when every set reaches the top of the range, take the smallest jump available.
             </li>
           </ul>
         </Panel>
 
-        <Panel title="Starting numbers">
-          <p className="text-[13px] text-muted">
-            From your Hevy logs at the end of the Comeback Block (Nov 2 – Nov 15). Bench max is your own estimate after
-            missing 225 on Nov 13.
-          </p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left font-mono text-xs uppercase tracking-wide text-muted">
-                  <th className="border-b border-line py-2 pr-3 font-medium">Lift</th>
-                  <th className="border-b border-line py-2 pr-3 font-medium">Last block</th>
-                  <th className="border-b border-line py-2 pr-3 font-medium">Est. max now</th>
-                  <th className="border-b border-line py-2 font-medium">Week 1</th>
-                </tr>
-              </thead>
-              <tbody className="font-mono tabular-nums">
-                {[
-                  ["Bench", "185×3×5, 150×8×3", "210–215", "175×5×5+"],
-                  ["Weighted pull-up", "+60×3×5", "≈+66", "+65×3×5+"],
-                  ["Squat", "215×3+6, 185×8×3", "≈258", "200×5×5"],
-                  ["Deadlift", "275×3,2,2, 225×8", "≈285–300", "255×3×5+"],
-                  ["Pull-up (BW)", "12, 12, 6", "12–14 reps", "max + 6s to 40"],
-                ].map(([lift, recent, est, start]) => (
-                  <tr key={lift}>
-                    <td className="border-b border-line py-2 pr-3 font-sans">{lift}</td>
-                    <td className="border-b border-line py-2 pr-3">{recent}</td>
-                    <td className="border-b border-line py-2 pr-3">{est}</td>
-                    <td className="border-b border-line py-2">{start}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
-
-        <Panel title="Elbow">
+        <Panel title="When you're tired or sore">
           <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
             <li>
-              <b>Home, Thursday:</b> isometric wrist holds of 45 s per set, plus forearm stretches. The gym wrist curls
-              are gone, since they were skipped most weeks.
+              <b>Feeling cooked:</b> drop Friday&apos;s perg first, then Sunday&apos;s accessories. Keep the bench and
+              pull-ups.
             </li>
             <li>
-              <b>Watch the load:</b> this block raises both pressing (about 20 sets a week) and pulling volume. Paused
-              bench is a 1 s still pause on the chest, no bounce. Hammer curls stay at 25s.
+              <b>Legs:</b> heavy lower body stays on Thursday. Don&apos;t move it next to Wednesday&apos;s perg or
+              Saturday&apos;s practice.
             </li>
             <li>
-              <b>Pain rule:</b> up to 3/10 during an exercise is fine if it&apos;s back to normal by the next morning. If
-              it&apos;s worse, drop that exercise one weight step for a week.
-            </li>
-          </ul>
-        </Panel>
-
-        <Panel title="Dragon boat and the lower back">
-          <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
-            <li>
-              <b>Monday deadlift is the light one:</b> 3 × 8 leaving 2 reps in reserve, since you paddle that night. The
-              heavy pull is Friday, with no paddling.
-            </li>
-            <li>
-              <b>Back extensor endurance</b> with 45° back extensions on Friday.
-            </li>
-            <li>
-              <b>Trunk on Sunday:</b> decline sit-up with a press and the cable push-pull, both picked by you. Rows are
-              chest-supported or single-arm so the lower back rests before Monday.
+              <b>Pain:</b> up to 3/10 is fine if it&apos;s back to normal by the next morning. If it&apos;s worse, drop
+              that exercise one weight step for a week.
             </li>
           </ul>
         </Panel>
       </div>
 
-      <details className="rounded-2xl border border-line bg-surface p-5 shadow-card">
-        <summary className="cursor-pointer font-semibold">Why it&apos;s built this way</summary>
-        <div className="mt-3 flex max-w-prose flex-col gap-3 text-sm">
-          <p>
-            <b>A volume block after a peak.</b> The Comeback Block ended with a bench max test. Candito&apos;s 6-week
-            program and most block-periodised plans follow a peak with higher-volume weeks before the next heavy phase.
-            5/3/1 Boring But Big gets its volume from extra sets of the main lifts rather than more exercises, and this
-            block does the same.
-          </p>
-          <p>
-            <b>Bench 3 days, in the Zourdos order.</b> Volume Monday, lighter middle day Wednesday, heavy Friday, as in
-            Zourdos et al. (2016) and the last block.
-          </p>
-          <p>
-            <b>Paused bench on Wednesday.</b> Close-grip was tried in week 1, then you asked to go back to paused bench
-            after the 225 attempt on Nov 13 stalled near the end of the rep. A paused rep removes the bounce and builds
-            strength from a dead stop, which suits a lighter, higher-rep middle day.
-          </p>
-          <p>
-            <b>Deadlift twice, squat once.</b> GZCLP trains each main lift twice a week, once heavy (5 × 3+) and once
-            lighter. Deadlift is furthest below its best (about 285–300 against 346 before the block), so it gets the
-            second day. Squat stays once a week, inside your 1–2× priority.
-          </p>
-          <p>
-            <b>Pull-up rep work.</b> No published &ldquo;50 day&rdquo; plan turned up. The Armstrong program and 7 Weeks
-            to 50 Pull-Ups both pair a max set with lots of sub-max volume, which is what Friday does. Sunday&apos;s
-            weighted pull-ups keep the strength side.
-          </p>
-          <p>
-            <b>No incline on Sunday.</b> It would be pressing the day before Monday&apos;s bench volume. A pec fly trains
-            the chest without tiring the triceps or the elbow.
-          </p>
-        </div>
-      </details>
-
       <Panel title="Sources">
         <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm">
           {[
-            ["Modified daily undulating periodization in powerlifters (Zourdos et al., 2016)", "https://pubmed.ncbi.nlm.nih.gov/26332783/"],
-            ["GZCLP rules (Cody Lefever)", "https://www.boostcamp.app/coaches/cody-lefever/gzcl-program-gzclp"],
-            ["GZCLP 4-day layout (SetForSet)", "https://www.setforset.com/blogs/news/gzclp-beginner-linear-progression-strength-program"],
-            ["5/3/1 Boring But Big (Jim Wendler)", "https://jimwendler.com/blogs/jimwendler-com/101077382-boring-but-big"],
-            ["Candito 6-week program (BarBend)", "https://barbend.com/candito-6-week-powerlifting-program/"],
-            ["Daily undulating periodization (Stronger by Science)", "https://www.strongerbyscience.com/daily-undulating-periodization/"],
-            ["Armstrong pull-up program (InsideHook)", "https://www.insidehook.com/wellness/armstrong-pull-routine"],
-            ["Isometric exercise for lateral elbow tendinopathy", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9820871/"],
-            ["Injuries in competitive dragon boating (Mukherjee et al., 2014)", "https://journals.sagepub.com/doi/10.1177/2325967114554550"],
+            ["GZCLP rules (The Fitness Wiki)", "https://thefitness.wiki/routines/gzclp/"],
+            ["4 × 4 min intervals and VO2max (Helgerud et al., 2007)", "https://pubmed.ncbi.nlm.nih.gov/17414804/"],
+            ["Strength and endurance training together: keep them in separate sessions (Petré et al., 2021)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8053170"],
           ].map(([label, href]) => (
             <li key={href}>
               <a href={href} target="_blank" rel="noreferrer" className="text-accent2 underline-offset-2 hover:underline">
